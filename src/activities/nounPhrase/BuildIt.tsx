@@ -1,0 +1,153 @@
+import { useEffect, useMemo, useState } from 'react';
+import type { Activity, Content } from '../../data/types';
+import { chime, speak } from '../../audio/speak';
+import { Mascot } from '../../components/Mascot';
+import { Picture } from '../../components/Picture';
+import { Slot } from '../../components/Slot';
+import { Tile } from '../../components/Tile';
+import { WordBank } from '../../components/WordBank';
+import { Icon } from '../../components/Icon';
+import { useDrag } from '../../dragdrop/useDrag';
+import { useTilePlacement } from '../../dragdrop/useTilePlacement';
+import { ADJECTIVE_SLOTS, bankTilesFor, capitalise, expandedPhrase, fillLine, fitsPicture, isPhraseComplete, shuffle, type SlotId } from './check';
+
+interface BuildItProps {
+  content: Content;
+  activity: Activity;
+  onProgress: (done: number, total: number) => void;
+  onDone: () => void;
+}
+
+/** Build it: drag (or tap) describing words into the phrase to match the picture. */
+export function BuildIt({ content, activity, onProgress, onDone }: BuildItProps) {
+  const { theme, wordClasses, assets } = content;
+  const allItems = content.wordbanks[activity.wordbank].items;
+  const round = useMemo(() => shuffle(allItems).slice(0, activity.roundSize), [allItems, activity.roundSize]);
+  const [index, setIndex] = useState(0);
+  const item = round[index];
+  const bank = useMemo(() => bankTilesFor(item), [item]);
+  const placement = useTilePlacement(ADJECTIVE_SLOTS);
+  const [line, setLine] = useState('');
+  const [nudge, setNudge] = useState<{ tile: string; key: number } | null>(null);
+  const complete = isPhraseComplete(placement.state.slots);
+  const vars = { noun: item.noun };
+
+  useEffect(() => {
+    placement.reset();
+    setNudge(null);
+    const prompt = fillLine(theme.lines.buildPrompt, vars);
+    setLine(prompt);
+    speak(prompt);
+    onProgress(index, round.length);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [index]);
+
+  /** Try to put a tile in a slot. A word that doesn't match the picture glides back, with a wondering hint. */
+  function attempt(tile: string, slot: SlotId): boolean {
+    if (!fitsPicture(item, tile)) {
+      setNudge((n) => ({ tile, key: (n?.key ?? 0) + 1 }));
+      placement.select(null);
+      setLine(item.hint);
+      speak(item.hint, item.audio);
+      return false;
+    }
+    placement.place(tile, slot);
+    const slots = { ...placement.state.slots };
+    for (const id of ADJECTIVE_SLOTS) if (slots[id] === tile) slots[id] = null;
+    slots[slot] = tile;
+    chime();
+    if (isPhraseComplete(slots)) {
+      const phrase = expandedPhrase(item, ADJECTIVE_SLOTS.map((id) => slots[id]!));
+      const said = `${theme.lines.praise[index % theme.lines.praise.length]} ${capitalise(phrase)}.`;
+      setLine(said);
+      speak(said);
+    } else {
+      setLine(tile);
+      speak(tile);
+    }
+    return true;
+  }
+
+  const drag = useDrag({
+    onDragStart: (tile) => speak(tile),
+    onDrop: (tile, slotId) => (slotId ? attempt(tile, slotId as SlotId) : false),
+  });
+
+  function tapTile(tile: string) {
+    if (complete) return;
+    if (placement.state.selected === tile) {
+      placement.select(null);
+      return;
+    }
+    placement.select(tile);
+    speak(tile);
+  }
+
+  function tapSlot(slot: SlotId) {
+    if (complete) return;
+    const selected = placement.state.selected;
+    if (selected) {
+      attempt(selected, slot);
+    } else if (placement.state.slots[slot]) {
+      placement.remove(slot); // tap a placed word to send it back to the bank
+    } else {
+      setLine(theme.lines.buildEmptySlot);
+      speak(theme.lines.buildEmptySlot);
+    }
+  }
+
+  function next() {
+    if (index + 1 < round.length) setIndex(index + 1);
+    else {
+      onProgress(round.length, round.length);
+      onDone();
+    }
+  }
+
+  return (
+    <div className="stage">
+      <Picture src={assets[item.picture]} alt={item.alt} />
+      <div className="task">
+        <Mascot image={assets[theme.mascot.image]} alt={theme.mascot.alt} line={line} icon={<Icon name="blocks" />} />
+
+        <div className="phrase-row" role="group" aria-label="Noun phrase">
+          <Tile text={item.determiner} wordClass="determiner" styles={wordClasses} fixed />
+          {ADJECTIVE_SLOTS.map((id) => (
+            <Slot
+              key={id}
+              id={id}
+              tile={placement.state.slots[id]}
+              wordClass="adjective"
+              styles={wordClasses}
+              highlighted={drag.overSlot === id || (!!placement.state.selected && !placement.state.slots[id])}
+              onTap={() => tapSlot(id)}
+            />
+          ))}
+          <Tile text={item.noun} wordClass="noun" styles={wordClasses} fixed />
+        </div>
+
+        <div className={complete ? 'bank-wrap is-resting' : 'bank-wrap'} aria-hidden={complete}>
+          <WordBank
+            tiles={bank}
+            placed={placement.placedTiles}
+            selected={placement.state.selected}
+            wordClass="adjective"
+            styles={wordClasses}
+            drag={drag}
+            nudge={nudge}
+            onTap={tapTile}
+          />
+        </div>
+
+        <div className="next-row">
+          {complete && (
+            <button type="button" className="next-button" onClick={next}>
+              <span>{theme.lines.nextItem}</span>
+              <Icon name="arrow" />
+            </button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

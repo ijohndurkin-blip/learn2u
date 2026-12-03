@@ -1,0 +1,473 @@
+/* Layout scales with the screen: Chromebook (1366×768), iPad, and whiteboards (1920×1080). */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: clamp(15px, 1.1vw + 0.5vh, 26px);
+}
+
+body {
+  margin: 0;
+  touch-action: manipulation;
+  font-family: 'Andika', system-ui, sans-serif;
+  color: var(--ink, #1f2433);
+  -webkit-tap-highlight-color: transparent;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  /* No double-tap-to-zoom: taps register straight away, even right after a drag. */
+  touch-action: manipulation;
+}
+
+button:focus-visible {
+  outline: 4px solid #ffd37a;
+  outline-offset: 3px;
+}
+
+.app {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  background: linear-gradient(180deg, var(--sky) 0%, var(--sky-light) 100%);
+}
+
+/* ---- Top bar: "what's next" strip + sound ---- */
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.6rem 1rem;
+}
+
+.next-strip {
+  flex: 1;
+}
+
+.next-strip ol {
+  display: flex;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.next-strip li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.45rem 1rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+  color: #fff;
+  font-weight: 700;
+}
+
+.next-strip li.is-current {
+  background: var(--snow);
+  color: var(--ink);
+}
+
+.dots {
+  display: inline-flex;
+  gap: 0.3rem;
+  margin-left: 0.3rem;
+}
+
+.dot {
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 50%;
+  border: 2px solid var(--accent);
+}
+
+.dot.is-done {
+  background: var(--accent);
+}
+
+.mute-button,
+.speak-button {
+  min-width: 64px;
+  min-height: 64px;
+  display: grid;
+  place-items: center;
+  border: none;
+  border-radius: 50%;
+  background: var(--snow);
+}
+
+.speak-button {
+  min-width: 56px;
+  min-height: 56px;
+  background: #eef2f8;
+  flex: none;
+}
+
+/* ---- Main stage: one activity per screen, picture beside the task ---- */
+main {
+  display: grid;
+  padding: 0.5rem 1.2rem 1.2rem;
+}
+
+.stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: 1.5rem;
+  align-items: center;
+}
+
+@media (max-width: 820px), (orientation: portrait) {
+  .stage {
+    grid-template-columns: 1fr;
+    align-content: start;
+  }
+  .picture img {
+    max-height: 34vh;
+  }
+}
+
+.picture {
+  margin: 0;
+  display: grid;
+  place-items: center;
+}
+
+.picture img {
+  width: 100%;
+  max-height: 68vh;
+  object-fit: contain;
+  border-radius: 1.5rem;
+  border: 6px solid var(--snow);
+  box-shadow: 0 0.5rem 1.5rem rgba(0, 0, 0, 0.25);
+  user-select: none;
+}
+
+.task {
+  display: grid;
+  gap: 1.2rem;
+  align-content: center;
+  background: var(--panel);
+  border-radius: 1.5rem;
+  padding: 1.2rem;
+  box-shadow: 0 0.5rem 1.5rem rgba(0, 0, 0, 0.2);
+}
+
+/* ---- Mascot and speech bubble ---- */
+.mascot {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+
+.mascot__img {
+  width: clamp(72px, 7rem, 160px);
+  flex: none;
+  user-select: none;
+}
+
+.mascot--big .mascot__img {
+  width: clamp(140px, 14rem, 320px);
+}
+
+.bubble {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  background: #f4f7fc;
+  border-radius: 1.2rem;
+  padding: 0.7rem 0.8rem 0.7rem 1rem;
+  min-height: 4.5rem;
+}
+
+.bubble__icon {
+  font-size: 1.5rem;
+  color: var(--accent);
+  display: grid;
+}
+
+.bubble__text {
+  flex: 1;
+  margin: 0;
+  font-size: 1.35rem;
+  line-height: 1.35;
+}
+
+/* ---- Word tiles ---- */
+.tile {
+  --tile-colour: #ffffff;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-width: 64px;
+  min-height: 64px;
+  padding: 0.4rem 0.9rem;
+  font-size: clamp(1.15rem, 0.7rem + 1.1vw, 2.2rem);
+  font-weight: 700;
+  line-height: 1;
+  background: var(--tile-colour);
+  border: 3px solid rgba(31, 36, 51, 0.35);
+  border-radius: 0.6rem;
+  box-shadow: 0 4px 0 rgba(31, 36, 51, 0.25);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  transition: box-shadow 120ms, background-color 200ms;
+}
+
+.tile.is-draggable {
+  touch-action: none;
+  cursor: grab;
+}
+
+.tile.is-dragging {
+  z-index: 50;
+  cursor: grabbing;
+  box-shadow: 0 12px 20px rgba(0, 0, 0, 0.3);
+}
+
+.tile.is-selected {
+  outline: 5px solid #ffd37a;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 9px rgba(255, 211, 122, 0.35);
+}
+
+.tile.is-fixed:disabled {
+  cursor: default;
+  opacity: 1;
+}
+
+.tile__icon {
+  display: grid;
+  font-size: 0.7em;
+  opacity: 0.8;
+}
+
+/* Shapes: each word class has its own outline as well as colour. */
+.tile--shape-square {
+  border-radius: 0.25rem;
+}
+
+.tile--shape-rounded {
+  border-radius: 999px;
+}
+
+.tile--shape-cloud {
+  border-radius: 1.6rem 1.1rem 1.6rem 1.1rem / 1.3rem 1.6rem 1.1rem 1.6rem;
+  border-style: dashed;
+}
+
+.tile--neutral {
+  background: #fff;
+}
+
+.tile--ghost {
+  visibility: hidden;
+}
+
+.tile.is-found {
+  animation: pop 260ms ease-out;
+}
+
+/* "Not this one": a gentle wobble. No red, no cross, no buzzer. */
+.tile.nudge-0 {
+  animation: nudge-a 420ms ease-in-out;
+}
+
+.tile.nudge-1 {
+  animation: nudge-b 420ms ease-in-out;
+}
+
+@keyframes nudge-a {
+  25% { rotate: -4deg; }
+  75% { rotate: 4deg; }
+}
+
+@keyframes nudge-b {
+  25% { rotate: -4deg; }
+  75% { rotate: 4deg; }
+}
+
+@keyframes pop {
+  50% { scale: 1.12; }
+}
+
+/* ---- Phrase row, slots and bank ---- */
+.phrase-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  padding: 0.8rem;
+  border-radius: 1.2rem;
+  background: #f4f7fc;
+}
+
+.slot {
+  display: inline-flex;
+}
+
+.slot--empty {
+  min-width: clamp(100px, 6.5rem, 200px);
+  min-height: 72px;
+  align-items: center;
+  justify-content: center;
+  color: #8a7a4a;
+  background: rgba(255, 211, 122, 0.18);
+  border: 3px dashed #c9a74d;
+  transition: background-color 120ms, transform 120ms;
+}
+
+.slot--empty.is-over {
+  background: rgba(255, 211, 122, 0.55);
+  transform: scale(1.05);
+}
+
+.bank-wrap.is-resting {
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+.word-bank {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1rem;
+  padding: 0.4rem;
+}
+
+/* ---- Choices ---- */
+.choices {
+  display: grid;
+  gap: 1rem;
+}
+
+.choice {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  min-height: 80px;
+  padding: 0.8rem 1.2rem;
+  font-size: clamp(1.4rem, 1.2rem + 1vw, 2.4rem);
+  font-weight: 700;
+  background: #fff;
+  border: 3px solid rgba(31, 36, 51, 0.3);
+  border-radius: 1rem;
+  box-shadow: 0 4px 0 rgba(31, 36, 51, 0.2);
+}
+
+.choice:disabled {
+  cursor: default;
+}
+
+.choice.is-right {
+  border-color: var(--accent);
+  background: #e7f4ef;
+  color: var(--ink);
+}
+
+.next-row {
+  min-height: 80px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.next-button,
+.big-choice {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 72px;
+  padding: 0.6rem 1.6rem;
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: #fff;
+  background: var(--accent);
+  border: none;
+  border-radius: 999px;
+  box-shadow: 0 5px 0 rgba(0, 0, 0, 0.25);
+}
+
+/* ---- Start and celebration screens ---- */
+.centre {
+  display: grid;
+  gap: 2rem;
+  justify-items: center;
+  align-content: center;
+  max-width: 60rem;
+  margin: 0 auto;
+}
+
+.centre .mascot {
+  background: var(--panel);
+  border-radius: 1.5rem;
+  padding: 1rem 1.4rem;
+}
+
+.big-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.2rem;
+  justify-content: center;
+}
+
+.big-choice {
+  min-height: 96px;
+  padding: 0.8rem 2.2rem;
+  font-size: 2rem;
+  background: var(--snow);
+  color: var(--ink);
+}
+
+.big-choice.is-suggested {
+  background: var(--accent);
+  color: #fff;
+}
+
+/* The mascot's silly dance. Smooth movement only: nothing flashes. */
+.mascot__img.is-dancing {
+  animation: silly-dance 1.6s ease-in-out 3;
+  transform-origin: 50% 90%;
+}
+
+@keyframes silly-dance {
+  0%, 100% { transform: translateY(0) rotate(0) scaleX(1); }
+  15% { transform: translateY(-14%) rotate(-12deg); }
+  30% { transform: translateY(0) rotate(0) scaleX(-1); }
+  45% { transform: translateY(-14%) rotate(12deg) scaleX(-1); }
+  60% { transform: translateY(0) rotate(0) scaleX(1); }
+  75% { transform: translateY(-6%) scale(1.08, 0.92); }
+  90% { transform: translateY(0) rotate(-6deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+  }
+  .tile.is-found,
+  .tile.nudge-0,
+  .tile.nudge-1 {
+    animation: none;
+  }
+  /* A gentle wiggle instead of the full dance. */
+  .mascot__img.is-dancing {
+    animation: gentle-wiggle 2s ease-in-out 2;
+  }
+}
+
+@keyframes gentle-wiggle {
+  0%, 100% { rotate: 0deg; }
+  50% { rotate: 3deg; }
+}
