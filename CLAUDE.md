@@ -166,7 +166,7 @@ Built to be used in classrooms, with a teacher view of each child's progress.
 
 ## Tech and deployment
 
-- Stack: TODO — match the existing Grammar Circus build.
+- Stack: React + Vite + TypeScript, built as a static site (no backend), deployed to Vercel.
 - Deployed to Vercel by John.
 - Must run on school Chromebooks, iPads and interactive whiteboards, at whiteboard resolution and on low-spec devices.
 - School web filters: self-host all assets (fonts, audio, video). No reliance on YouTube or third-party CDNs.
