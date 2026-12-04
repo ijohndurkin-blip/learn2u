@@ -33,6 +33,21 @@ export interface Activity {
   wordbank: string;
 }
 
+/** How far up the hint ladder a child has had to go on one item. 0 means no hint was needed. */
+export type HintLevel = 0 | 1 | 2 | 3 | 4;
+
+/** Hint lines for misses 2-4. Miss 1 is the item's `hint`. Always invitations or wonderings, never commands. */
+export interface HintLadderText {
+  /** Miss 2: a more specific spoken hint, with the picture parts named in `focus` highlighted. */
+  specific: string;
+  /** Names of parts of the picture (data-hint markers in its SVG) to highlight at miss 2. */
+  focus: string[];
+  /** Miss 3: said when some wrong options fade. */
+  easier: string;
+  /** Miss 4: said when the correct tile glows. */
+  together: string;
+}
+
 export interface NounPhraseItem {
   id: string;
   picture: string;
@@ -44,6 +59,7 @@ export interface NounPhraseItem {
   notFits: string[];
   phrase: string[];
   hint: string;
+  hints: HintLadderText;
   /** How the pictured animal or object reacts when its phrase is complete. */
   reaction: Reaction;
   audio: string | null;

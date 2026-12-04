@@ -7,6 +7,7 @@ import { Picture } from '../../components/Picture';
 import { Tile } from '../../components/Tile';
 import { Icon } from '../../components/Icon';
 import { allFound, buildSpotRound, capitalise, fillLine, type SpotTask } from './check';
+import { glowingWordIndex, hintLine, pictureFocus, spotOptionFaded, spotOptionGlowing, spotWordFaded, useHintLadder } from './hints';
 
 interface SpotItProps {
   content: Content;
@@ -30,6 +31,8 @@ export function SpotIt({ content, activity, onProgress, onItemComplete, onDone }
   const [cheer, setCheer] = useState(0);
   const [react, setReact] = useState(0);
   const answerRef = useRef<HTMLDivElement>(null);
+  const ladder = useHintLadder('spot');
+  const { level } = ladder;
 
   const task: SpotTask = round[index];
   const vars = { noun: task.item.noun };
@@ -40,6 +43,7 @@ export function SpotIt({ content, activity, onProgress, onItemComplete, onDone }
     setChosen(null);
     setComplete(false);
     setReact(0);
+    ladder.reset(task.item.id, task.kind);
     setLine(prompt);
     speak(prompt);
     onProgress(index, round.length);
@@ -54,6 +58,7 @@ export function SpotIt({ content, activity, onProgress, onItemComplete, onDone }
   function succeed(phrase: string) {
     const said = `${praise()} ${capitalise(phrase)}.`;
     setComplete(true);
+    ladder.complete();
     setLine(said);
     chime();
     playSfx('cheer');
@@ -63,7 +68,9 @@ export function SpotIt({ content, activity, onProgress, onItemComplete, onDone }
     onItemComplete?.(answerRef.current);
   }
 
-  function wonder(hint: string) {
+  /** A try that did not fit: Pip moves one rung up the hint ladder. Rung 1 is the usual wondering. */
+  function wonder(firstHint: string) {
+    const hint = hintLine(ladder.miss(), task.item.hints, firstHint);
     setLine(hint);
     speak(hint);
   }
@@ -78,7 +85,7 @@ export function SpotIt({ content, activity, onProgress, onItemComplete, onDone }
 
   return (
     <div className="stage">
-      <Picture svg={svgs[task.item.picture]} alt={task.item.alt} reaction={task.item.reaction} reactKey={react} />
+      <Picture svg={svgs[task.item.picture]} alt={task.item.alt} reaction={task.item.reaction} reactKey={react} focus={pictureFocus(level, task.item.hints, complete)} />
       <div className="task">
         <Mascot line={line} icon={<Icon name="magnifier" />} cheerKey={cheer} />
 
@@ -88,7 +95,7 @@ export function SpotIt({ content, activity, onProgress, onItemComplete, onDone }
               <button
                 key={o.text}
                 type="button"
-                className={`choice${chosen === i && o.tellsMore ? ' is-right' : ''}`}
+                className={`choice${chosen === i && o.tellsMore ? ' is-right' : ''}${spotOptionFaded(level, o.tellsMore) ? ' is-faded' : ''}${!complete && spotOptionGlowing(level, o.tellsMore) ? ' is-glowing' : ''}`}
                 disabled={complete}
                 onClick={() => {
                   if (o.tellsMore) {
@@ -108,6 +115,7 @@ export function SpotIt({ content, activity, onProgress, onItemComplete, onDone }
           <div className="phrase-row" role="group" aria-label="Find the describing words" ref={answerRef}>
             {task.words.map((w, i) => {
               const isFound = found.has(i);
+              const glowIndex = complete ? -1 : glowingWordIndex(level, task, found);
               return (
                 <Tile
                   key={`${w.text}-${i}`}
@@ -115,6 +123,8 @@ export function SpotIt({ content, activity, onProgress, onItemComplete, onDone }
                   wordClass={isFound ? w.wordClass : undefined}
                   styles={wordClasses}
                   className={isFound ? 'is-found' : ''}
+                  faded={!isFound && spotWordFaded(level, w.wordClass)}
+                  glowing={i === glowIndex}
                   onClick={() => {
                     if (complete || isFound) return;
                     if (w.wordClass !== 'adjective') {

@@ -26,6 +26,7 @@ const fox: NounPhraseItem = {
   notFits: ['blue', 'spotty', 'smooth'],
   phrase: ['fluffy', 'orange'],
   hint: '',
+  hints: { specific: '', focus: ['fur'], easier: '', together: '' },
   reaction: 'hop',
   audio: null,
 };

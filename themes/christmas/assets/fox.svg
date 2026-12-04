@@ -13,5 +13,6 @@
 <path d="M162 140 Q190 182 218 140 Q190 160 162 140 Z" fill="#FFF6EA"/>
 <circle cx="176" cy="128" r="5" fill="#1F2433"/><circle cx="204" cy="128" r="5" fill="#1F2433"/><circle cx="178" cy="126" r="1.6" fill="#FFF"/><circle cx="206" cy="126" r="1.6" fill="#FFF"/>
 <ellipse cx="190" cy="152" rx="6" ry="4.5" fill="#1F2433"/>
+<ellipse data-hint="fur" cx="294" cy="200" rx="76" ry="70" fill="none" stroke="#FFD37A" stroke-width="5" opacity="0" pointer-events="none"/>
 </g>
 </svg>

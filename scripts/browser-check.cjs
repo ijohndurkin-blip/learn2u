@@ -6,6 +6,8 @@
  * Also checks: each question is read aloud when it appears, snowflake coins and the round tally,
  * choosing from the "what's next" strip, buying and wearing an outfit (kept after a reload),
  * the teacher gate and reset, calm mode, reduced motion, and that nothing repeats faster than 1 s.
+ * Also checks the hint ladder (four misses in Spot it and Build it), that the picture is clipped to the
+ * card's rounded corners, and that Pip sits on a soft circle with an outline.
  */
 const { chromium, devices } = require('playwright');
 const fs = require('fs');
@@ -167,6 +169,153 @@ async function runReducedMotion(browser, cfg) {
   await page.waitForSelector('.big-choice');
   assert((await page.locator('.app.is-calm').count()) === 1, 'reduced motion turns calm mode on');
   await calmItem(page, tap, 'reduced motion');
+  await context.close();
+}
+
+
+const ITEMS_BY_ALT = Object.fromEntries(bank.items.map((i) => [i.alt, i]));
+const COMMAND_START = /^\W*(look|tap|find|choose|pick|put|drag|try|press|click)\b/i;
+
+/** Every hint line a child sees must be an invitation or a wondering, with no fail wording. */
+function assertGentle(text, where) {
+  assert(!FORBIDDEN.test(text), `${where}: forbidden wording in "${text}"`);
+  assert(!COMMAND_START.test(text), `${where}: "${text}" starts with a command`);
+}
+
+/** The hint ladder: four misses on one item, then the child finishes it themselves for the usual snowflakes. */
+async function runHintLadder(browser, cfg) {
+  const context = await browser.newContext({ ...cfg.options, deviceScaleFactor: 1 });
+  await context.addInitScript(spyOnSpeech);
+  const page = await context.newPage();
+  const tap = async (loc) => (cfg.drag === 'touch' ? loc.tap() : loc.click());
+  const shot = async (n) => page.screenshot({ path: path.join(OUT, `${cfg.name}-ladder-${n}.png`) });
+  const itemOnScreen = async () => ITEMS_BY_ALT[await page.locator('.picture__art').getAttribute('aria-label')];
+  const hinted = (part) => page.locator(`.picture [data-hint="${part}"].is-hinted`);
+  const say = async (text, where) => {
+    await page.waitForFunction((t) => document.querySelector('.bubble__text')?.textContent.trim() === t, text, { timeout: 3000 });
+    await expectSpoken(page, text.replace(/…/g, '.'), where); // speech turns … into a pause
+    assertGentle(text, where);
+  };
+  const focusVisible = async (item, where) => {
+    for (const part of item.hints.focus) {
+      assert((await hinted(part).count()) === 1, `${where}: "${part}" is highlighted`);
+      await page.waitForTimeout(400); // the one fade-in
+      assert(Number(await hinted(part).evaluate((el) => getComputedStyle(el).opacity)) > 0.5, `${where}: "${part}" can be seen`);
+      assert((await hinted(part).evaluate((el) => getComputedStyle(el).animationName)) === 'none', `${where}: highlight is static`);
+    }
+  };
+
+  await page.goto(BASE);
+  await page.waitForSelector('.big-choice');
+
+  // Picture card: clipped to the rounded corners. Pip: on a soft circle, with an outline.
+  await tap(page.locator('main').getByRole('button', { name: 'Spot it' }));
+  await page.waitForSelector('.picture__art svg');
+  assert((await page.locator('.picture__art svg').evaluate((el) => getComputedStyle(el).overflow)) === 'hidden', 'picture is clipped to the card');
+  const circle = await page.locator('.mascot .pip').evaluate((el) => {
+    const c = getComputedStyle(el, '::before');
+    return { radius: c.borderTopLeftRadius, bg: c.backgroundColor, anim: c.animationName, filter: c.filter, shadow: c.boxShadow };
+  });
+  assert(circle.radius === '50%' && circle.bg !== 'rgba(0, 0, 0, 0)' && circle.bg !== 'rgb(255, 255, 255)', `Pip sits on a soft circle (${JSON.stringify(circle)})`);
+  assert(circle.anim === 'none' && circle.filter === 'none' && circle.shadow === 'none', 'the circle is static: no animation, filter or shadow');
+  assert((await page.locator('.mascot .pip .pip-outline').count()) === 1, 'Pip has an outline');
+  await shot('0-pip-and-picture');
+
+  // ---- Spot it: which tells us more (item 1), then find the describing words (item 2) ----
+  let item = await itemOnScreen();
+  const opts = page.locator('.choices .choice');
+  const texts = await opts.allTextContents();
+  const plain = opts.nth(texts[0].length > texts[1].length ? 1 : 0);
+  const right = opts.nth(texts[0].length > texts[1].length ? 0 : 1);
+  await tap(plain);
+  assert(/^I wonder/.test(await bubble(page)), 'spot rung 1: the usual wondering');
+  assert((await page.locator('.picture .is-hinted').count()) === 0, 'spot rung 1: nothing highlighted yet');
+  await tap(plain);
+  await say(item.hints.specific, 'spot rung 2');
+  await focusVisible(item, 'spot rung 2');
+  await shot('1-spot-rung2');
+  await tap(plain);
+  await say(item.hints.easier, 'spot rung 3');
+  assert((await page.locator('.choices .choice.is-faded').count()) === 1 && (await plain.getAttribute('class')).includes('is-faded'), 'spot rung 3: the plain phrase fades');
+  assert(!(await right.getAttribute('class')).includes('is-faded'), 'spot rung 3: the right phrase stays clear');
+  await tap(plain); // the faded option can still be tapped
+  await say(item.hints.together, 'spot rung 4');
+  assert((await right.getAttribute('class')).includes('is-glowing'), 'spot rung 4: the right phrase glows');
+  await checkNoFastLoops(page, 'spot rung 4');
+  await shot('2-spot-rung4');
+  const start = await coins(page);
+  await tap(right);
+  await page.waitForSelector('.next-button');
+  assert((await page.locator('.picture .is-hinted').count()) === 0, 'highlight clears when the item is finished');
+  await noFlights(page);
+  assert((await coins(page)) === start + coinsPerItem, 'spot: same snowflakes after the whole ladder');
+  await tap(page.locator('.next-button'));
+
+  await page.waitForSelector('.task .phrase-row');
+  item = await itemOnScreen();
+  const tiles = page.locator('.task .phrase-row .tile');
+  const n = await tiles.count();
+  const noun = tiles.nth(n - 1);
+  await tap(noun);
+  assert(/^I wonder/.test(await bubble(page)), 'find rung 1: the usual wondering');
+  await tap(noun);
+  await say(item.hints.specific, 'find rung 2');
+  await focusVisible(item, 'find rung 2');
+  await tap(noun);
+  await say(item.hints.easier, 'find rung 3');
+  assert((await page.locator('.task .phrase-row .tile.is-faded').count()) === 2, 'find rung 3: the and the noun fade');
+  assert((await page.locator('.task .phrase-row .tile.is-glowing').count()) === 0, 'find rung 3: nothing glows yet');
+  await tap(noun);
+  await say(item.hints.together, 'find rung 4');
+  assert((await tiles.nth(1).getAttribute('class')).includes('is-glowing'), 'find rung 4: the first describing word glows');
+  await tap(tiles.nth(1));
+  assert((await tiles.nth(2).getAttribute('class')).includes('is-glowing'), 'find rung 4: the next describing word glows');
+  await tap(tiles.nth(2));
+  await page.waitForSelector('.next-button');
+  await noFlights(page);
+  assert((await coins(page)) === start + 2 * coinsPerItem, 'find: same snowflakes after the whole ladder');
+
+  // ---- Build it ----
+  await tap(page.locator('.next-strip__button', { hasText: 'Build it' }));
+  await page.waitForSelector('.word-bank');
+  item = await itemOnScreen();
+  const bankTile = (w) => page.locator('.word-bank .tile', { hasText: new RegExp(`^${w}$`) });
+  const slot = (id) => page.locator(`[data-slot-id="${id}"]`);
+  const wrong = (await page.locator('.word-bank .tile').allTextContents()).filter((t) => item.notFits.includes(t));
+  const miss = async (w) => {
+    await tap(bankTile(w));
+    await tap(slot('adj1'));
+  };
+  await miss(wrong[0]);
+  await say(item.hint, 'build rung 1');
+  await miss(wrong[0]);
+  await say(item.hints.specific, 'build rung 2');
+  await focusVisible(item, 'build rung 2');
+  await shot('3-build-rung2');
+  await miss(wrong[1]);
+  await say(item.hints.easier, 'build rung 3');
+  assert((await page.locator('.word-bank .tile.is-faded').count()) === 1, 'build rung 3: one wrong tile fades');
+  assert((await bankTile(wrong[1]).getAttribute('class')).includes('is-faded'), 'build rung 3: the tile just tried fades');
+  for (const w of item.fits) assert(!(await bankTile(w).getAttribute('class')).includes('is-faded'), `build rung 3: "${w}" stays clear`);
+  await miss(wrong[1]); // a faded tile still gets a gentle redirect
+  await say(item.hints.together, 'build rung 4');
+  assert((await page.locator('.word-bank .tile.is-faded').count()) === wrong.length, 'build rung 4: every wrong tile fades');
+  assert((await page.locator('.word-bank .tile.is-glowing').count()) === 1, 'build rung 4: one tile glows');
+  await checkNoFastLoops(page, 'build rung 4');
+  await shot('4-build-rung4');
+  const buildStart = await coins(page);
+  await tap(page.locator('.word-bank .tile.is-glowing'));
+  assert(
+    (await page.locator('.task .phrase-row .slot--filled').count()) === 1 && (await bankTile(item.phrase[1]).getAttribute('class')).includes('is-glowing'),
+    'build rung 4: the first tap places the word and the next one glows',
+  );
+  await tap(page.locator('.word-bank .tile.is-glowing'));
+  await page.waitForSelector('.next-button');
+  assert((await page.locator('.picture .is-hinted').count()) === 0, 'build: highlight clears when the item is finished');
+  await noFlights(page);
+  assert((await coins(page)) === buildStart + coinsPerItem, 'build: same snowflakes after the whole ladder');
+  const said = await bubble(page);
+  assert(said.includes(item.noun) && said.includes(item.phrase[0]) && said.includes(item.phrase[1]), `build: finished phrase read out (${said})`);
   await context.close();
 }
 
@@ -367,6 +516,7 @@ async function run(browser, cfg) {
     try {
       const r = await run(browser, cfg);
       await runReducedMotion(browser, cfg);
+      await runHintLadder(browser, cfg);
       console.log(
         `PASS ${r.name}: external requests=${r.external.length}${r.external.length ? ' ' + r.external.join(', ') : ''}; console errors=${r.errors.length}${r.errors.length ? ' ' + r.errors.join(' | ') : ''}; horizontal overflow=${r.overflow}`,
       );

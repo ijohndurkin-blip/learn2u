@@ -38,4 +38,41 @@ describe('Stage 1.5 content rules', () => {
   it('needs a fixed whole number of coins per item', () => {
     expect(problems({ coinsPerItem: 0 })).toMatch(/coinsPerItem/);
   });
+
+  it('needs hint lines and a picture part to highlight for every item', () => {
+    const bank = c.wordbanks['noun-phrase'];
+    const edit = (patch: (i: (typeof bank.items)[number]) => object) => ({
+      'noun-phrase': { items: bank.items.map((i) => (i.id === 'fox' ? { ...i, ...patch(i) } : i)) },
+    });
+    expect(problems({ wordbanks: edit((i) => ({ hints: { ...i.hints, easier: '' } })) })).toMatch(/item fox: hints.easier is empty/);
+    expect(problems({ wordbanks: edit((i) => ({ hints: { ...i.hints, focus: [] } })) })).toMatch(/hints.focus needs at least one/);
+    expect(problems({ wordbanks: edit((i) => ({ hints: { ...i.hints, focus: ['wings'] } })) })).toMatch(/"wings" has no data-hint marker/);
+  });
+
+  it('rejects fail wording in hint lines', () => {
+    const bank = c.wordbanks['noun-phrase'];
+    const items = bank.items.map((i) => (i.id === 'fox' ? { ...i, hints: { ...i.hints, specific: 'I wonder, was that wrong?' } } : i));
+    expect(problems({ wordbanks: { 'noun-phrase': { items } } })).toMatch(/hints.specific uses fail or "wrong" wording/);
+  });
+
+  it.each(['look', 'tap', 'find', 'choose', 'pick', 'put', 'drag', 'try', 'press', 'click'])(
+    'rejects a hint line that starts with the command "%s"',
+    (verb) => {
+      const bank = c.wordbanks['noun-phrase'];
+      const line = `${verb[0].toUpperCase()}${verb.slice(1)} at the fox.`;
+      for (const field of ['hint', 'specific', 'easier', 'together'] as const) {
+        const items = bank.items.map((i) =>
+          i.id === 'fox' ? (field === 'hint' ? { ...i, hint: line } : { ...i, hints: { ...i.hints, [field]: line } }) : i,
+        );
+        const name = field === 'hint' ? 'hint' : `hints.${field}`;
+        expect(problems({ wordbanks: { 'noun-phrase': { items } } })).toMatch(new RegExp(`item fox: ${name.replace('.', '\\.')} starts with a command verb \\("${verb}"\\)`));
+      }
+    },
+  );
+
+  it('accepts a hint that starts with a wondering or an invitation', () => {
+    const bank = c.wordbanks['noun-phrase'];
+    const items = bank.items.map((i) => (i.id === 'fox' ? { ...i, hints: { ...i.hints, specific: '“Can you see the fur?”', together: 'Shall we try it together?' } } : i));
+    expect(problems({ wordbanks: { 'noun-phrase': { items } } })).toBe('');
+  });
 });

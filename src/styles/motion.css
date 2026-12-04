@@ -47,6 +47,11 @@
   width: 100%;
 }
 
+/* Clip the scene to the card's rounded corners. (Pip keeps overflow: visible for its wings.) */
+.picture .picture__art svg {
+  overflow: hidden;
+}
+
 /* ---- Gentle falling snow: two tiled layers drifting down ---- */
 .snowfall {
   position: fixed;
@@ -97,6 +102,16 @@
 /* ---- Pip ---- */
 .pip {
   position: relative;
+}
+
+/* A soft circle in the theme's colour behind Pip, so the white owl shows on the white panel. Static. */
+.mascot .pip::before {
+  content: '';
+  position: absolute;
+  inset: -6%;
+  border-radius: 50%;
+  background: rgba(52, 73, 126, 0.16);
+  background: color-mix(in srgb, var(--sky-light) 16%, #fff);
 }
 
 .pip__act {
@@ -311,6 +326,47 @@
 @keyframes halo-glow {
   from { opacity: 0.12; }
   to { opacity: 0.32; }
+}
+
+/* ---- Hint ladder ---- */
+/* Rung 2: a soft highlight on part of the picture. One fade in, no repeating movement. */
+.picture [data-hint] {
+  opacity: 0;
+  transition: opacity 300ms ease-out;
+}
+
+.picture [data-hint].is-hinted {
+  opacity: 0.9;
+}
+
+/* Rung 3: wrong options dim. They stay in place and can still be tapped. */
+.tile.is-faded,
+.choice.is-faded {
+  opacity: 0.4;
+}
+
+/* Rung 4: the right tile glows softly. Only opacity moves, over 4 s, and never flashes. */
+.tile.is-glowing,
+.choice.is-glowing {
+  position: relative;
+}
+
+.tile.is-glowing::after,
+.choice.is-glowing::after {
+  content: '';
+  position: absolute;
+  inset: -9px;
+  border: 5px solid var(--accent);
+  border-radius: inherit;
+  background: rgba(47, 125, 107, 0.18);
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+  pointer-events: none;
+  animation: tile-glow 4s ease-in-out infinite alternate;
+}
+
+@keyframes tile-glow {
+  from { opacity: 0.55; }
+  to { opacity: 1; }
 }
 
 /* ---- Tiles bounce into their slots ---- */
@@ -991,6 +1047,12 @@
 
 @keyframes calm-tilt-b {
   50% { transform: rotate(2deg); }
+}
+
+.is-calm .tile.is-glowing::after,
+.is-calm .choice.is-glowing::after {
+  animation: none;
+  opacity: 0.9;
 }
 
 .is-calm .slot--filled .tile,

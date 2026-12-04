@@ -1,11 +1,22 @@
 import { OUTFIT_SLOTS, REACTIONS, type Content } from './types';
-import { hasPart } from './svg';
+import { hasHintTarget, hasPart } from './svg';
 
 /** Parts of the mascot SVG that the animations move. Every theme's mascot needs them. */
 export const MASCOT_PARTS = ['pip-body', 'pip-wing-l', 'pip-wing-r', 'pip-eyes', 'pip-lids', 'pip-scarf', 'pip-feet'];
 
 /** Size words may only be used when the picture shows something to compare size against. */
 export const SIZE_WORDS = ['big', 'tiny', 'small', 'little', 'huge', 'large', 'giant', 'enormous'];
+
+/** Hint lines are invitations or wonderings (PDA-aware). A line that starts with one of these is a command. */
+export const COMMAND_VERBS = ['look', 'tap', 'find', 'choose', 'pick', 'put', 'drag', 'try', 'press', 'click'];
+
+/** No fail or "wrong" wording anywhere a child can see or hear. */
+const NEGATIVE_WORDS = /\b(wrong|incorrect|fail|failed|not right)\b/i;
+
+/** The first word of a line, lower-cased, ignoring leading spaces and punctuation. */
+function firstWord(line: string): string {
+  return (line.match(/[A-Za-z']+/)?.[0] ?? '').toLowerCase();
+}
 
 /** Returns a list of problems with the content. An empty list means the content is usable. */
 export function validateContent(c: Content): string[] {
@@ -69,6 +80,25 @@ export function validateContent(c: Content): string[] {
       if (item.phrase.length < 1) problems.push(`${where}: phrase is empty.`);
       for (const w of item.phrase) {
         if (!item.fits.includes(w)) problems.push(`${where}: phrase word "${w}" is not in fits.`);
+      }
+      const lines: [string, string][] = [
+        ['hint', item.hint],
+        ['hints.specific', item.hints?.specific ?? ''],
+        ['hints.easier', item.hints?.easier ?? ''],
+        ['hints.together', item.hints?.together ?? ''],
+      ];
+      for (const [field, line] of lines) {
+        if (!line.trim()) problems.push(`${where}: ${field} is empty.`);
+        else if (NEGATIVE_WORDS.test(line)) problems.push(`${where}: ${field} uses fail or "wrong" wording: "${line}".`);
+        else if (COMMAND_VERBS.includes(firstWord(line))) {
+          problems.push(`${where}: ${field} starts with a command verb ("${firstWord(line)}"). Use a wondering or an invitation: "${line}".`);
+        }
+      }
+      if (!item.hints?.focus?.length) problems.push(`${where}: hints.focus needs at least one part of the picture.`);
+      for (const part of item.hints?.focus ?? []) {
+        if (c.svgs[item.picture] && !hasHintTarget(c.svgs[item.picture], part)) {
+          problems.push(`${where}: hints.focus "${part}" has no data-hint marker in ${item.picture}.`);
+        }
       }
       for (const w of item.fits) {
         if (item.notFits.includes(w)) problems.push(`${where}: "${w}" is in both fits and notFits.`);
