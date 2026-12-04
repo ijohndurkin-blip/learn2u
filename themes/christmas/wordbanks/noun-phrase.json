@@ -1,5 +1,5 @@
 {
-  "_rules": "Content rules (checked by a person; the loader checks the ones marked *): 1) Every fits word must be visible in the picture. 2) Every notFits word must be visibly contradicted by the picture (colour, shape or texture). No sound, feeling or other unseeable words. 3*) Size words (big, tiny, small, little, huge, large, giant) are only allowed when sizeComparison is true, meaning the picture shows something to compare size against; otherwise use colour, shape or texture words. 4*) phrase words must come from fits. 5) Hints are wonderings or invitations, never commands (PDA-aware): no hint line starts with look, tap, find, choose, pick, put, drag, try, press or click. 6*) hints (specific, easier, together) are needed for every item; each focus part must exist as a data-hint marker in the item's picture. 7) All words and pictures are original.",
+  "_rules": "Content rules (checked by a person; the loader checks the ones marked *): 1) Every fits word must be visible in the picture. 2) Every notFits word must be visibly contradicted by the picture (colour, shape or texture). No sound, feeling or other unseeable words. 3*) Size words (big, tiny, small, little, huge, large, giant) are only allowed when sizeComparison is true, meaning the picture shows something to compare size against; otherwise use colour, shape or texture words. 4*) phrase words must come from fits. 5*) Every child-facing line (these hints, the item alt text, and every line in theme.json) is a wondering or an invitation, never a command (PDA-aware): no sentence in it starts with look, tap, find, choose, pick, put, drag, try, press, click or collect. Say \"describing words\" to children; \"noun phrase\" is for teachers only. 6*) hint and hints.specific are needed for every item (the miss 3 and miss 4 lines live in theme.json, because they depend on what faded); each focus part must exist as a data-hint marker in the item's picture. 7) All words and pictures are original.",
   "items": [
     {
       "id": "fox",
@@ -14,9 +14,7 @@
       "hint": "I wonder what colour the fox's fur is…",
       "hints": {
         "specific": "I wonder what the fox's tail is like… Can you see its fur?",
-        "focus": ["fur"],
-        "easier": "I've faded a few words, so there is less to choose from.",
-        "together": "Shall we do it together? The glowing word is ready for you."
+        "focus": ["fur"]
       },
       "reaction": "hop",
       "audio": null
@@ -34,9 +32,7 @@
       "hint": "I wonder what shape the robin is…",
       "hints": {
         "specific": "I wonder about the robin's front… What colour and shape can you see?",
-        "focus": ["chest"],
-        "easier": "I've faded a few words, so there is less to choose from.",
-        "together": "Shall we do it together? The glowing word is ready for you."
+        "focus": ["chest"]
       },
       "reaction": "hop",
       "audio": null
@@ -54,9 +50,7 @@
       "hint": "I wonder if the hedgehog is bigger or smaller than the boot…",
       "hints": {
         "specific": "I wonder what's on the hedgehog's back… Can you see the spikes? How does it compare with the boot?",
-        "focus": ["spikes", "boot"],
-        "easier": "I've faded a few words, so there is less to choose from.",
-        "together": "Shall we do it together? The glowing word is ready for you."
+        "focus": ["spikes", "boot"]
       },
       "reaction": "wiggle",
       "audio": null
@@ -74,9 +68,7 @@
       "hint": "I wonder what colour the lantern is…",
       "hints": {
         "specific": "I wonder what the lantern's glass looks like… Can you see how it shines?",
-        "focus": ["glass"],
-        "easier": "I've faded a few words, so there is less to choose from.",
-        "together": "Shall we do it together? The glowing word is ready for you."
+        "focus": ["glass"]
       },
       "reaction": "sway",
       "audio": null

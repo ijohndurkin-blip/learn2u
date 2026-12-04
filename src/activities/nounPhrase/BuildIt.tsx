@@ -36,6 +36,8 @@ export function BuildIt({ content, activity, onProgress, onItemComplete, onDone 
   const [cheer, setCheer] = useState(0);
   const [react, setReact] = useState(0);
   const [faded, setFaded] = useState<Set<string>>(new Set());
+  // Also kept in a ref, so two misses in the same moment count what has faded so far.
+  const fadedRef = useRef<Set<string>>(new Set());
   const ladder = useHintLadder('build');
   const { level } = ladder;
   const phraseRef = useRef<HTMLDivElement>(null);
@@ -47,7 +49,8 @@ export function BuildIt({ content, activity, onProgress, onItemComplete, onDone 
     placement.reset();
     setNudge(null);
     setReact(0);
-    setFaded(new Set());
+    fadedRef.current = new Set();
+    setFaded(fadedRef.current);
     ladder.reset(item.id, 'build');
     const prompt = fillLine(theme.lines.buildPrompt, vars);
     setLine(prompt);
@@ -63,8 +66,10 @@ export function BuildIt({ content, activity, onProgress, onItemComplete, onDone 
       placement.select(null);
       // One rung up the hint ladder. Rung 1 is the item's own wondering hint.
       const rung = ladder.miss();
-      const said = hintLine(rung, item.hints, item.hint);
-      setFaded((f) => fadeAfterMiss(rung, f, bank, item, tile));
+      const nowFaded = fadeAfterMiss(rung, fadedRef.current, bank, item, tile);
+      fadedRef.current = nowFaded;
+      const said = hintLine(rung, item.hints, item.hint, theme.lines, 'build', nowFaded.size);
+      setFaded(nowFaded);
       setLine(said);
       speak(said, rung === 1 ? item.audio : null);
       return false;
@@ -140,7 +145,7 @@ export function BuildIt({ content, activity, onProgress, onItemComplete, onDone 
       <div className="task">
         <Mascot line={line} icon={<Icon name="blocks" />} cheerKey={cheer} />
 
-        <div className="phrase-row" role="group" aria-label="Noun phrase" ref={phraseRef}>
+        <div className="phrase-row" role="group" aria-label={`Describing words for the ${item.noun}`} ref={phraseRef}>
           <Tile text={item.determiner} wordClass="determiner" styles={wordClasses} fixed />
           {ADJECTIVE_SLOTS.map((id) => (
             <Slot

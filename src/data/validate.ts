@@ -7,8 +7,8 @@ export const MASCOT_PARTS = ['pip-body', 'pip-wing-l', 'pip-wing-r', 'pip-eyes',
 /** Size words may only be used when the picture shows something to compare size against. */
 export const SIZE_WORDS = ['big', 'tiny', 'small', 'little', 'huge', 'large', 'giant', 'enormous'];
 
-/** Hint lines are invitations or wonderings (PDA-aware). A line that starts with one of these is a command. */
-export const COMMAND_VERBS = ['look', 'tap', 'find', 'choose', 'pick', 'put', 'drag', 'try', 'press', 'click'];
+/** Child-facing lines are invitations or wonderings (PDA-aware). A sentence that starts with one of these is a command. */
+export const COMMAND_VERBS = ['look', 'tap', 'find', 'choose', 'pick', 'put', 'drag', 'try', 'press', 'click', 'collect'];
 
 /** No fail or "wrong" wording anywhere a child can see or hear. */
 const NEGATIVE_WORDS = /\b(wrong|incorrect|fail|failed|not right)\b/i;
@@ -16,6 +16,20 @@ const NEGATIVE_WORDS = /\b(wrong|incorrect|fail|failed|not right)\b/i;
 /** The first word of a line, lower-cased, ignoring leading spaces and punctuation. */
 function firstWord(line: string): string {
   return (line.match(/[A-Za-z']+/)?.[0] ?? '').toLowerCase();
+}
+
+/** The first word of each sentence in a line, so "Can you see it? Tap the fox." is caught as well as a line that starts with "Tap". */
+function sentenceStarts(line: string): string[] {
+  return line.split(/(?<=[.!?…])\s+/).map(firstWord).filter(Boolean);
+}
+
+/** Problems with one line a child sees or hears: fail wording, or a sentence that starts with a command verb. */
+export function lineProblems(where: string, field: string, line: string): string[] {
+  if (!line.trim()) return [`${where}: ${field} is empty.`];
+  if (NEGATIVE_WORDS.test(line)) return [`${where}: ${field} uses fail or "wrong" wording: "${line}".`];
+  const command = sentenceStarts(line).find((w) => COMMAND_VERBS.includes(w));
+  if (command) return [`${where}: ${field} has a sentence that starts with a command verb ("${command}"). Use a wondering or an invitation: "${line}".`];
+  return [];
 }
 
 /** Returns a list of problems with the content. An empty list means the content is usable. */
@@ -40,6 +54,11 @@ export function validateContent(c: Content): string[] {
     }
     if (!c.wordbanks[a.wordbank]) {
       problems.push(`Activity ${a.id} needs word bank "${a.wordbank}", which theme "${c.theme.id}" does not have.`);
+    }
+  }
+  for (const [key, value] of Object.entries(c.theme.lines)) {
+    for (const line of Array.isArray(value) ? value : [value]) {
+      problems.push(...lineProblems(`Theme ${c.theme.id}`, `line ${key}`, line));
     }
   }
   if (!c.assets[c.theme.mascot.image]) problems.push(`Mascot image ${c.theme.mascot.image} is missing.`);
@@ -84,16 +103,9 @@ export function validateContent(c: Content): string[] {
       const lines: [string, string][] = [
         ['hint', item.hint],
         ['hints.specific', item.hints?.specific ?? ''],
-        ['hints.easier', item.hints?.easier ?? ''],
-        ['hints.together', item.hints?.together ?? ''],
+        ['alt', item.alt],
       ];
-      for (const [field, line] of lines) {
-        if (!line.trim()) problems.push(`${where}: ${field} is empty.`);
-        else if (NEGATIVE_WORDS.test(line)) problems.push(`${where}: ${field} uses fail or "wrong" wording: "${line}".`);
-        else if (COMMAND_VERBS.includes(firstWord(line))) {
-          problems.push(`${where}: ${field} starts with a command verb ("${firstWord(line)}"). Use a wondering or an invitation: "${line}".`);
-        }
-      }
+      for (const [field, line] of lines) problems.push(...lineProblems(where, field, line));
       if (!item.hints?.focus?.length) problems.push(`${where}: hints.focus needs at least one part of the picture.`);
       for (const part of item.hints?.focus ?? []) {
         if (c.svgs[item.picture] && !hasHintTarget(c.svgs[item.picture], part)) {

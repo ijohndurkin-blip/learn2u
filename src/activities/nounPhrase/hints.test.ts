@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { loadContent } from '../../data/load';
 import type { HintLevel, NounPhraseItem } from '../../data/types';
-import { buildSpotRound, type FindTask } from './check';
+import { buildSpotRound, type FindTask, type WhichMoreTask } from './check';
 import {
   fadeAfterMiss,
   glowingTile,
@@ -9,12 +9,14 @@ import {
   hintLine,
   nextLevel,
   pictureFocus,
+  spotFadedCount,
   spotOptionFaded,
   spotOptionGlowing,
   spotWordFaded,
 } from './hints';
 
 const content = loadContent();
+const lines = content.theme.lines;
 const fox = content.wordbanks['noun-phrase'].items.find((i) => i.id === 'fox') as NounPhraseItem;
 const bank = ['fluffy', 'orange', 'blue', 'spotty', 'smooth'];
 
@@ -26,11 +28,34 @@ describe('hint ladder', () => {
     expect(seen).toEqual([1, 2, 3, 4, 4, 4]);
   });
 
-  it('uses the item text for each rung, and the activity hint for rung 1', () => {
-    expect(hintLine(1, fox.hints, 'first')).toBe('first');
-    expect(hintLine(2, fox.hints, 'first')).toBe(fox.hints.specific);
-    expect(hintLine(3, fox.hints, 'first')).toBe(fox.hints.easier);
-    expect(hintLine(4, fox.hints, 'first')).toBe(fox.hints.together);
+  it('uses the item text for rungs 1 and 2, and the theme lines for rungs 3 and 4', () => {
+    expect(hintLine(1, fox.hints, 'first', lines, 'build', 0)).toBe('first');
+    expect(hintLine(2, fox.hints, 'first', lines, 'build', 0)).toBe(fox.hints.specific);
+    expect(hintLine(4, fox.hints, 'first', lines, 'build', 3)).toBe(lines.hintTogether);
+  });
+
+  it('rung 3 says what actually faded: one or some, and "choice" in Spot it but "word" in Build it', () => {
+    expect(hintLine(3, fox.hints, 'first', lines, 'build', 1)).toBe("I've faded one word, so there is less to choose from.");
+    expect(hintLine(3, fox.hints, 'first', lines, 'build', 2)).toBe("I've faded some words, so there is less to choose from.");
+    expect(hintLine(3, fox.hints, 'first', lines, 'spot', 1)).toBe("I've faded one choice, so there is less to choose from.");
+    expect(hintLine(3, fox.hints, 'first', lines, 'spot', 2)).toBe("I've faded some choices, so there is less to choose from.");
+  });
+
+  it('rung 3 does not claim anything faded when nothing did', () => {
+    expect(hintLine(3, fox.hints, 'first', lines, 'build', 0)).toBe(fox.hints.specific);
+  });
+
+  it('rung 4 says "the glowing one", which fits words and phrases', () => {
+    expect(lines.hintTogether).toMatch(/the glowing one/i);
+    expect(lines.hintTogether).not.toMatch(/glowing (word|phrase)/);
+  });
+
+  it('counts what is faded in each Spot it task', () => {
+    const [which, find] = buildSpotRound([fox, { ...fox, id: 'b' }], 2, () => 0.5) as [WhichMoreTask, FindTask];
+    expect(spotFadedCount(2, which, new Set())).toBe(0);
+    expect(spotFadedCount(3, which, new Set())).toBe(1);
+    expect(spotFadedCount(3, find, new Set())).toBe(2); // "the" and the noun
+    expect(spotFadedCount(4, find, new Set([1]))).toBe(2); // found describing words never fade
   });
 
   it('highlights the picture from rung 2 until the item is finished', () => {

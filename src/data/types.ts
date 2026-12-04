@@ -36,16 +36,15 @@ export interface Activity {
 /** How far up the hint ladder a child has had to go on one item. 0 means no hint was needed. */
 export type HintLevel = 0 | 1 | 2 | 3 | 4;
 
-/** Hint lines for misses 2-4. Miss 1 is the item's `hint`. Always invitations or wonderings, never commands. */
+/**
+ * Hint text for one item. Miss 1 is the item's `hint`. Always invitations or wonderings, never commands.
+ * Misses 3 and 4 use the theme's lines (they depend on what faded, not on the item).
+ */
 export interface HintLadderText {
   /** Miss 2: a more specific spoken hint, with the picture parts named in `focus` highlighted. */
   specific: string;
   /** Names of parts of the picture (data-hint markers in its SVG) to highlight at miss 2. */
   focus: string[];
-  /** Miss 3: said when some wrong options fade. */
-  easier: string;
-  /** Miss 4: said when the correct tile glows. */
-  together: string;
 }
 
 export interface NounPhraseItem {
@@ -82,6 +81,13 @@ export interface ThemeLines {
   findHint: string;
   buildPrompt: string;
   buildEmptySlot: string;
+  /** Miss 3, said to match what faded: one thing, or more than one. "choice" in Spot it, "word" in Build it. */
+  spotFadedOne: string;
+  spotFadedSome: string;
+  buildFadedOne: string;
+  buildFadedSome: string;
+  /** Miss 4: the right one glows. Fits words and phrases alike. */
+  hintTogether: string;
   praise: string[];
   nextItem: string;
   celebrateSpot: string;
