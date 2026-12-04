@@ -1,0 +1,16 @@
+{
+  "_todo": "childName, colours, shapes and icons are placeholders until the teacher gives the class's own names and colour codes.",
+  "concepts": [
+    {
+      "id": "noun-phrase",
+      "childName": "Describing words",
+      "icon": "magnifier",
+      "objectiveIds": ["EN-Y2-GPS-ENP", "EN-Y2-GPS-TERM-NP"]
+    }
+  ],
+  "wordClasses": {
+    "determiner": { "childName": "pointing word", "colour": "#E8E4DA", "shape": "square", "icon": "none" },
+    "adjective": { "childName": "describing word", "colour": "#FFD37A", "shape": "cloud", "icon": "sparkle" },
+    "noun": { "childName": "naming word", "colour": "#9FD4F5", "shape": "rounded", "icon": "star" }
+  }
+}

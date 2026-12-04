@@ -1,0 +1,33 @@
+{
+  "id": "christmas",
+  "name": "Snowy garden at night",
+  "colours": {
+    "sky": "#1D2B4F",
+    "skyLight": "#34497E",
+    "snow": "#F4F7FC",
+    "panel": "#FFFFFF",
+    "ink": "#1F2433",
+    "accent": "#2F7D6B"
+  },
+  "mascot": {
+    "_todo": "Mascot name and design are placeholders until agreed.",
+    "name": "Pip",
+    "image": "mascot.svg",
+    "alt": "Pip, a small white owl wearing a red scarf"
+  },
+  "lines": {
+    "welcome": "Hello! I'm Pip. Shall we play with describing words?",
+    "chooseStart": "Would you like to spot describing words, or build with them?",
+    "whichMorePrompt": "Which one tells us more about the {noun}?",
+    "whichMoreHint": "I wonder which one helps us picture the {noun}…",
+    "findPrompt": "Can you find the describing words? Tap the words that tell us what the {noun} looks like.",
+    "findHint": "I wonder which words tell us what the {noun} looks like…",
+    "buildPrompt": "Want to build a noun phrase? Pick two describing words for the {noun}.",
+    "buildEmptySlot": "Want to pick a describing word for this space?",
+    "praise": ["Yes!", "Lovely!", "You found it!", "Brilliant!"],
+    "nextItem": "Next one?",
+    "celebrateSpot": "You spotted them all!",
+    "celebrateBuild": "You built it!",
+    "chooseNext": "What would you like to do next?"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "activities": [
+    {
+      "id": "np-spot",
+      "stage": 1,
+      "step": "spot",
+      "title": "Spot it",
+      "concept": "noun-phrase",
+      "objectiveIds": ["EN-Y2-GPS-ENP", "EN-Y2-GPS-TERM-NP"],
+      "roundSize": 4,
+      "wordbank": "noun-phrase"
+    },
+    {
+      "id": "np-build",
+      "stage": 1,
+      "step": "build",
+      "title": "Build it",
+      "concept": "noun-phrase",
+      "objectiveIds": ["EN-Y2-GPS-ENP"],
+      "roundSize": 4,
+      "wordbank": "noun-phrase"
+    }
+  ]
+}

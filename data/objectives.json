@@ -1,0 +1,32 @@
+{
+  "framework": "National Curriculum in England: English programmes of study (2014)",
+  "source": "https://www.gov.uk/government/collections/national-curriculum",
+  "objectives": [
+    {
+      "id": "EN-Y2-GPS-ENP",
+      "plainWords": "Uses describing words before a noun to tell us more about it (for example, the fluffy orange fox).",
+      "statutoryText": [
+        "Year 2 programme of study, Writing – vocabulary, grammar and punctuation: \"learn how to use: … expanded noun phrases to describe and specify [for example, the blue butterfly]\"",
+        "English Appendix 2, Year 2, Sentence: \"Expanded noun phrases for description and specification [for example, the blue butterfly, plain flour, the man in the moon]\""
+      ],
+      "sourceUrls": [
+        "https://www.gov.uk/government/publications/national-curriculum-in-england-english-programmes-of-study/national-curriculum-in-england-english-programmes-of-study",
+        "https://assets.publishing.service.gov.uk/government/uploads/system/uploads/attachment_data/file/335190/English_Appendix_2_-_Vocabulary_grammar_and_punctuation.pdf"
+      ],
+      "verified": "2026-12-03"
+    },
+    {
+      "id": "EN-Y2-GPS-TERM-NP",
+      "plainWords": "Knows and uses the words noun, noun phrase and adjective when talking about sentences.",
+      "statutoryText": [
+        "Year 2 programme of study, Writing – vocabulary, grammar and punctuation: \"use and understand the grammatical terminology in English appendix 2 in discussing their writing\"",
+        "English Appendix 2, Year 2, Terminology for pupils: \"noun, noun phrase … adjective, adverb, verb\""
+      ],
+      "sourceUrls": [
+        "https://www.gov.uk/government/publications/national-curriculum-in-england-english-programmes-of-study/national-curriculum-in-england-english-programmes-of-study",
+        "https://assets.publishing.service.gov.uk/government/uploads/system/uploads/attachment_data/file/335190/English_Appendix_2_-_Vocabulary_grammar_and_punctuation.pdf"
+      ],
+      "verified": "2026-12-03"
+    }
+  ]
+}

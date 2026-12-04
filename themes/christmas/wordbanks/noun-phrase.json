@@ -1,0 +1,57 @@
+{
+  "_rules": "Content rules (checked by a person; the loader checks the ones marked *): 1) Every fits word must be visible in the picture. 2) Every notFits word must be visibly contradicted by the picture (colour, shape or texture). No sound, feeling or other unseeable words. 3*) Size words (big, tiny, small, little, huge, large, giant) are only allowed when sizeComparison is true, meaning the picture shows something to compare size against; otherwise use colour, shape or texture words. 4*) phrase words must come from fits. 5) Hints are wonderings, not commands. All words and pictures are original.",
+  "items": [
+    {
+      "id": "fox",
+      "picture": "fox.svg",
+      "alt": "An orange fox with fluffy fur sitting in the snow at night",
+      "determiner": "the",
+      "noun": "fox",
+      "sizeComparison": false,
+      "fits": ["fluffy", "orange"],
+      "notFits": ["blue", "spotty", "smooth"],
+      "phrase": ["fluffy", "orange"],
+      "hint": "I wonder what colour the fox's fur is…",
+      "audio": null
+    },
+    {
+      "id": "robin",
+      "picture": "robin.svg",
+      "alt": "A round robin with a red front sitting on a snowy fence",
+      "determiner": "the",
+      "noun": "robin",
+      "sizeComparison": false,
+      "fits": ["round", "red"],
+      "notFits": ["square", "purple", "stripy"],
+      "phrase": ["round", "red"],
+      "hint": "I wonder what shape the robin is…",
+      "audio": null
+    },
+    {
+      "id": "hedgehog",
+      "picture": "hedgehog.svg",
+      "alt": "A tiny spiky brown hedgehog next to a big green boot in the snow",
+      "determiner": "the",
+      "noun": "hedgehog",
+      "sizeComparison": true,
+      "fits": ["tiny", "spiky", "brown"],
+      "notFits": ["big", "smooth", "pink"],
+      "phrase": ["tiny", "spiky"],
+      "hint": "I wonder if the hedgehog is bigger or smaller than the boot…",
+      "audio": null
+    },
+    {
+      "id": "lantern",
+      "picture": "lantern.svg",
+      "alt": "A shiny yellow lantern glowing on a snowy branch",
+      "determiner": "the",
+      "noun": "lantern",
+      "sizeComparison": false,
+      "fits": ["shiny", "yellow"],
+      "notFits": ["purple", "spotty", "square"],
+      "phrase": ["shiny", "yellow"],
+      "hint": "I wonder what colour the lantern is…",
+      "audio": null
+    }
+  ]
+}
