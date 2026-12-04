@@ -12,6 +12,7 @@
       "notFits": ["blue", "spotty", "smooth"],
       "phrase": ["fluffy", "orange"],
       "hint": "I wonder what colour the fox's fur is…",
+      "reaction": "hop",
       "audio": null
     },
     {
@@ -25,6 +26,7 @@
       "notFits": ["square", "purple", "stripy"],
       "phrase": ["round", "red"],
       "hint": "I wonder what shape the robin is…",
+      "reaction": "hop",
       "audio": null
     },
     {
@@ -38,6 +40,7 @@
       "notFits": ["big", "smooth", "pink"],
       "phrase": ["tiny", "spiky"],
       "hint": "I wonder if the hedgehog is bigger or smaller than the boot…",
+      "reaction": "wiggle",
       "audio": null
     },
     {
@@ -51,6 +54,7 @@
       "notFits": ["purple", "spotty", "square"],
       "phrase": ["shiny", "yellow"],
       "hint": "I wonder what colour the lantern is…",
+      "reaction": "sway",
       "audio": null
     }
   ]

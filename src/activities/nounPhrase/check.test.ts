@@ -26,6 +26,7 @@ const fox: NounPhraseItem = {
   notFits: ['blue', 'spotty', 'smooth'],
   phrase: ['fluffy', 'orange'],
   hint: '',
+  reaction: 'hop',
   audio: null,
 };
 const seeded = (seed = 1) => () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;

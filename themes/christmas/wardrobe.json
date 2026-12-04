@@ -1,0 +1,13 @@
+{
+  "_rules": "Pip's outfits for this theme. Prices are fixed whole numbers of snowflakes. Nothing is random and nothing can be lost. Exactly one neck item is the free default. Head and face items need an asset drawn in the mascot's viewBox (0 0 200 220). All art is original.",
+  "items": [
+    { "id": "scarf-red", "name": "red scarf", "slot": "neck", "price": 0, "scarfColour": "#D9372B", "default": true },
+    { "id": "scarf-green", "name": "green scarf", "slot": "neck", "price": 6, "scarfColour": "#2F9E5B" },
+    { "id": "scarf-blue", "name": "blue scarf", "slot": "neck", "price": 6, "scarfColour": "#2F6FD0" },
+    { "id": "scarf-purple", "name": "purple scarf", "slot": "neck", "price": 6, "scarfColour": "#8A4FC8" },
+    { "id": "scarf-gold", "name": "gold scarf", "slot": "neck", "price": 6, "scarfColour": "#E0A91B" },
+    { "id": "sunglasses", "name": "sunglasses", "slot": "face", "price": 10, "asset": "outfit-sunglasses.svg" },
+    { "id": "antlers", "name": "antlers", "slot": "head", "price": 14, "asset": "outfit-antlers.svg" },
+    { "id": "santa-hat", "name": "Santa hat", "slot": "head", "price": 16, "asset": "outfit-santa-hat.svg" }
+  ]
+}

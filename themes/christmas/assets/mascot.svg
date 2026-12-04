@@ -1,16 +1,26 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 220" role="img">
-<path d="M48 120 Q20 150 44 186 Q56 150 60 132 Z" fill="#DDE5F0"/>
-<path d="M152 120 Q180 150 156 186 Q144 150 140 132 Z" fill="#DDE5F0"/>
+<path class="pip-wing-l" d="M48 120 Q20 150 44 186 Q56 150 60 132 Z" fill="#DDE5F0"/>
+<path class="pip-wing-r" d="M152 120 Q180 150 156 186 Q144 150 140 132 Z" fill="#DDE5F0"/>
+<g class="pip-body">
 <ellipse cx="100" cy="140" rx="60" ry="66" fill="#FFFFFF"/>
 <g fill="#C8D3E3"><path d="M80 160 q6 6 12 0"/><path d="M104 172 q6 6 12 0"/><path d="M84 186 q6 6 12 0"/><path d="M108 194 q6 6 12 0"/></g>
 <path d="M48 62 L56 24 L78 52 Z" fill="#FFFFFF"/><path d="M152 62 L144 24 L122 52 Z" fill="#FFFFFF"/>
 <circle cx="100" cy="80" r="56" fill="#FFFFFF"/>
+<g class="pip-eyes">
 <circle cx="78" cy="78" r="20" fill="#F2C230"/><circle cx="122" cy="78" r="20" fill="#F2C230"/>
 <circle cx="78" cy="78" r="11" fill="#1F2433"/><circle cx="122" cy="78" r="11" fill="#1F2433"/>
 <circle cx="82" cy="73" r="4" fill="#FFFFFF"/><circle cx="126" cy="73" r="4" fill="#FFFFFF"/>
+</g>
+<g class="pip-lids" opacity="0">
+<circle cx="78" cy="78" r="21" fill="#F2C230"/><circle cx="122" cy="78" r="21" fill="#F2C230"/>
+<path d="M62 79 Q78 88 94 79 M106 79 Q122 88 138 79" stroke="#1F2433" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+</g>
 <path d="M92 96 L100 112 L108 96 Z" fill="#E8932A"/>
-<path d="M50 122 Q100 146 150 122 L150 138 Q100 162 50 138 Z" fill="#D9372B"/>
-<path d="M128 136 L142 184 L124 186 L116 140 Z" fill="#D9372B"/>
+</g>
+<g class="pip-scarf-wrap">
+<path class="pip-scarf" d="M50 122 Q100 146 150 122 L150 138 Q100 162 50 138 Z" fill="#D9372B"/>
+<path class="pip-scarf pip-scarf-tail" d="M128 136 L142 184 L124 186 L116 140 Z" fill="#D9372B"/>
 <path d="M124 178 L142 176 M122 184 L142 183" stroke="#F4F7FC" stroke-width="3"/>
-<g fill="#E8932A"><ellipse cx="82" cy="206" rx="12" ry="6"/><ellipse cx="118" cy="206" rx="12" ry="6"/></g>
+</g>
+<g class="pip-feet" fill="#E8932A"><ellipse cx="82" cy="206" rx="12" ry="6"/><ellipse cx="118" cy="206" rx="12" ry="6"/></g>
 </svg>

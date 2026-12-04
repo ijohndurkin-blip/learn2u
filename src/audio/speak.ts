@@ -5,6 +5,16 @@
 let muted = false;
 let voice: SpeechSynthesisVoice | null = null;
 let currentAudio: HTMLAudioElement | null = null;
+/** Browsers only allow sound after the first tap. Until then, the latest line waits here. */
+let unlocked = false;
+let pending: { text: string; audioUrl?: string | null } | null = null;
+let speechPrimed = false;
+/** Only the newest line is spoken: older ones that have not started yet are dropped. */
+let token = 0;
+/** Kept so Chrome does not tidy the utterance away while it is still speaking. */
+let currentUtterance: SpeechSynthesisUtterance | null = null;
+/** Chrome can silently drop a line queued in the same moment as cancel(), so wait a beat. */
+const AFTER_CANCEL_MS = 60;
 
 const synth: SpeechSynthesis | null = typeof window !== 'undefined' && 'speechSynthesis' in window ? window.speechSynthesis : null;
 
@@ -25,6 +35,7 @@ if (synth) {
 export function setMuted(value: boolean): void {
   muted = value;
   if (muted) stopSpeaking();
+  else primeSpeech(); // turning sound on is a tap, so speech can be unlocked here
 }
 
 export function isMuted(): boolean {
@@ -32,6 +43,7 @@ export function isMuted(): boolean {
 }
 
 export function stopSpeaking(): void {
+  token++;
   synth?.cancel();
   if (currentAudio) {
     currentAudio.pause();
@@ -42,7 +54,13 @@ export function stopSpeaking(): void {
 /** Speak a line. Cancels anything already being spoken so lines never pile up. */
 export function speak(text: string, audioUrl?: string | null): void {
   if (muted) return;
+  if (!unlocked) {
+    pending = { text, audioUrl };
+    return;
+  }
+  pending = null;
   stopSpeaking();
+  const mine = token;
   if (audioUrl) {
     currentAudio = new Audio(audioUrl);
     currentAudio.volume = 0.9;
@@ -56,10 +74,19 @@ export function speak(text: string, audioUrl?: string | null): void {
   u.rate = 0.9;
   u.pitch = 1.05;
   u.volume = 0.9;
-  synth.speak(u);
+  window.setTimeout(() => {
+    if (mine !== token || muted) return; // a newer line, or sound was turned off
+    currentUtterance = u;
+    synth.speak(u);
+  }, AFTER_CANCEL_MS);
 }
 
 let audioCtx: AudioContext | null = null;
+
+/** The shared audio context for sound effects, once a tap has unlocked it. */
+export function getAudioContext(): AudioContext | null {
+  return audioCtx;
+}
 
 /**
  * Must be called from a tap (e.g. the Start button): iPad only allows sound
@@ -68,14 +95,35 @@ let audioCtx: AudioContext | null = null;
 export function unlockAudio(): void {
   try {
     audioCtx ??= new AudioContext();
-    void audioCtx.resume();
+    if (audioCtx.state !== 'running') void audioCtx.resume();
   } catch {
     audioCtx = null;
   }
-  if (synth && !muted) {
-    const u = new SpeechSynthesisUtterance('');
-    synth.speak(u);
+  primeSpeech();
+  if (!unlocked) {
+    unlocked = true;
+    const waiting = pending;
+    pending = null;
+    if (waiting) speak(waiting.text, waiting.audioUrl);
   }
+}
+
+/** iPad needs one utterance started from a tap before it will speak later lines. */
+function primeSpeech(): void {
+  if (!synth || muted || speechPrimed) return;
+  speechPrimed = true;
+  synth.speak(new SpeechSynthesisUtterance(''));
+}
+
+/** The first tap or key press anywhere unlocks sound and reads out any line that was waiting. */
+if (typeof document !== 'undefined') {
+  const firstInput = () => {
+    document.removeEventListener('pointerdown', firstInput, true);
+    document.removeEventListener('keydown', firstInput, true);
+    unlockAudio();
+  };
+  document.addEventListener('pointerdown', firstInput, true);
+  document.addEventListener('keydown', firstInput, true);
 }
 
 /** A short, quiet two-note chime for a correct answer. Never loud, never a buzzer. */

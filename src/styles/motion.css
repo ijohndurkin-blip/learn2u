@@ -1,0 +1,1007 @@
+/*
+ * Stage 1.5: movement, rewards, the wardrobe and teacher settings.
+ * Movement uses transform and opacity only, so it stays smooth on low-spec Chromebooks.
+ * Every repeating animation lasts 1 s or longer, and glows 4 s or longer: nothing flashes.
+ * Calm mode (.is-calm, also set by the device's reduced-motion setting) is at the end.
+ */
+
+/* ---- Layers: snow behind, the game in front ---- */
+.app {
+  position: relative;
+  isolation: isolate;
+}
+
+.app > .topbar,
+.app > main {
+  position: relative;
+  z-index: 1;
+}
+
+/* Above the game, so teacher settings (drawn from the top bar) cover everything. */
+.app > .topbar {
+  z-index: 2;
+}
+
+.screen {
+  display: grid;
+}
+
+.screen[hidden] {
+  display: none;
+}
+
+.next-strip ol {
+  flex-wrap: wrap;
+}
+
+/* ---- Inline SVG ---- */
+.inline-svg svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+/* The picture fills its column, as the image did before. */
+.picture__art {
+  width: 100%;
+}
+
+/* ---- Gentle falling snow: two tiled layers drifting down ---- */
+.snowfall {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.snow-layer {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  will-change: transform;
+}
+
+.snow-layer--near {
+  top: -720px;
+  background-image:
+    radial-gradient(circle at 24px 30px, rgba(255, 255, 255, 0.9) 2.5px, transparent 3.5px),
+    radial-gradient(circle at 140px 84px, rgba(255, 255, 255, 0.8) 3px, transparent 4px),
+    radial-gradient(circle at 76px 168px, rgba(255, 255, 255, 0.85) 2px, transparent 3px),
+    radial-gradient(circle at 204px 206px, rgba(255, 255, 255, 0.75) 2.5px, transparent 3.5px);
+  background-size: 240px 240px;
+  animation: snow-near 30s linear infinite;
+}
+
+.snow-layer--far {
+  top: -540px;
+  background-image:
+    radial-gradient(circle at 40px 50px, rgba(255, 255, 255, 0.55) 1.5px, transparent 2.5px),
+    radial-gradient(circle at 120px 130px, rgba(255, 255, 255, 0.5) 1.5px, transparent 2.5px),
+    radial-gradient(circle at 160px 20px, rgba(255, 255, 255, 0.45) 1px, transparent 2px);
+  background-size: 180px 180px;
+  animation: snow-far 45s linear infinite;
+}
+
+/* Each layer moves by a whole number of tiles, so the loop is seamless. */
+@keyframes snow-near {
+  to { transform: translateY(720px); }
+}
+
+@keyframes snow-far {
+  to { transform: translateY(540px); }
+}
+
+/* ---- Pip ---- */
+.pip {
+  position: relative;
+}
+
+.pip__act {
+  position: relative;
+  transform-origin: 50% 95%;
+}
+
+.pip__layer {
+  position: absolute;
+  inset: 0;
+}
+
+/* Idle: a slow bob and an occasional blink. */
+.pip__bob {
+  animation: pip-bob 3.2s ease-in-out infinite;
+}
+
+@keyframes pip-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3%); }
+}
+
+.pip .pip-lids {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: pip-blink 5s ease-in-out infinite;
+}
+
+@keyframes pip-blink {
+  0%, 91%, 100% { opacity: 0; transform: scaleY(0.3); }
+  93%, 96% { opacity: 1; transform: scaleY(1); }
+}
+
+.pip .pip-wing-l {
+  transform-box: fill-box;
+  transform-origin: 100% 0;
+}
+
+.pip .pip-wing-r {
+  transform-box: fill-box;
+  transform-origin: 0 0;
+}
+
+.pip .pip-scarf {
+  fill: var(--pip-scarf, #d9372b);
+}
+
+.pip .pip-scarf-tail {
+  transform-box: fill-box;
+  transform-origin: 30% 0;
+}
+
+/* Correct answer: a hop with a little squash, and two flaps. Two copies of each keyframe so a new answer restarts it. */
+.pip.cheer-0 .pip__act {
+  animation: pip-hop-a 600ms ease-out;
+}
+
+.pip.cheer-1 .pip__act {
+  animation: pip-hop-b 600ms ease-out;
+}
+
+.pip.cheer-0 .pip-wing-l,
+.pip.cheer-1 .pip-wing-l {
+  animation: flap-l 300ms ease-in-out 2;
+}
+
+.pip.cheer-0 .pip-wing-r,
+.pip.cheer-1 .pip-wing-r {
+  animation: flap-r 300ms ease-in-out 2;
+}
+
+@keyframes pip-hop-a {
+  0%, 100% { transform: none; }
+  20% { transform: translateY(2%) scale(1.06, 0.92); }
+  50% { transform: translateY(-16%) scale(0.96, 1.06); }
+  80% { transform: translateY(1%) scale(1.04, 0.95); }
+}
+
+@keyframes pip-hop-b {
+  0%, 100% { transform: none; }
+  20% { transform: translateY(2%) scale(1.06, 0.92); }
+  50% { transform: translateY(-16%) scale(0.96, 1.06); }
+  80% { transform: translateY(1%) scale(1.04, 0.95); }
+}
+
+@keyframes flap-l {
+  50% { transform: rotate(40deg); }
+}
+
+@keyframes flap-r {
+  50% { transform: rotate(-40deg); }
+}
+
+/* End of round: the big silly dance. */
+.pip.is-dancing .pip__act {
+  animation: pip-dance 4.8s ease-in-out 1;
+}
+
+.pip.is-dancing .pip-wing-l {
+  animation: flap-l 400ms ease-in-out 12;
+}
+
+.pip.is-dancing .pip-wing-r {
+  animation: flap-r 400ms ease-in-out 12;
+}
+
+.pip.is-dancing .pip-scarf-tail {
+  animation: scarf-swing 800ms ease-in-out 6;
+}
+
+@keyframes pip-dance {
+  0%, 100% { transform: none; }
+  8% { transform: translateY(-14%) rotate(-12deg); }
+  16% { transform: translateY(0) scale(1.06, 0.94); }
+  24% { transform: translateY(-14%) rotate(12deg); }
+  32% { transform: translateY(0) scaleX(-1); }
+  40% { transform: translateY(-10%) scaleX(-1) rotate(8deg); }
+  48% { transform: translateY(0) scaleX(-1) scale(1.06, 0.94); }
+  56% { transform: translateY(0) scaleX(1); }
+  64% { transform: translateY(-18%) rotate(-8deg); }
+  72% { transform: translateY(0) rotate(8deg); }
+  80% { transform: translateY(-8%) scale(1.1, 0.9); }
+  90% { transform: translateY(0) rotate(-5deg); }
+}
+
+@keyframes scarf-swing {
+  25% { transform: rotate(14deg); }
+  75% { transform: rotate(-10deg); }
+}
+
+/* ---- Pictures: the animal reacts, the lights glow ---- */
+.picture .critter {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+
+.picture.react-sway .critter {
+  transform-origin: 50% 0;
+}
+
+.picture.react-hop.react-0 .critter { animation: critter-hop-a 900ms ease-out; }
+.picture.react-hop.react-1 .critter { animation: critter-hop-b 900ms ease-out; }
+.picture.react-wiggle.react-0 .critter { animation: critter-wiggle-a 1000ms ease-in-out; }
+.picture.react-wiggle.react-1 .critter { animation: critter-wiggle-b 1000ms ease-in-out; }
+.picture.react-sway.react-0 .critter { animation: critter-sway-a 1600ms ease-in-out; }
+.picture.react-sway.react-1 .critter { animation: critter-sway-b 1600ms ease-in-out; }
+
+@keyframes critter-hop-a {
+  0%, 55%, 82%, 100% { transform: none; }
+  15% { transform: scale(1.04, 0.94); }
+  35% { transform: translateY(-28px); }
+  68% { transform: translateY(-12px); }
+}
+
+@keyframes critter-hop-b {
+  0%, 55%, 82%, 100% { transform: none; }
+  15% { transform: scale(1.04, 0.94); }
+  35% { transform: translateY(-28px); }
+  68% { transform: translateY(-12px); }
+}
+
+@keyframes critter-wiggle-a {
+  0%, 100% { transform: none; }
+  15% { transform: rotate(-7deg); }
+  35% { transform: rotate(7deg); }
+  55% { transform: rotate(-5deg); }
+  75% { transform: rotate(4deg); }
+}
+
+@keyframes critter-wiggle-b {
+  0%, 100% { transform: none; }
+  15% { transform: rotate(-7deg); }
+  35% { transform: rotate(7deg); }
+  55% { transform: rotate(-5deg); }
+  75% { transform: rotate(4deg); }
+}
+
+@keyframes critter-sway-a {
+  0%, 100% { transform: none; }
+  20% { transform: rotate(10deg); }
+  45% { transform: rotate(-8deg); }
+  70% { transform: rotate(5deg); }
+  88% { transform: rotate(-2deg); }
+}
+
+@keyframes critter-sway-b {
+  0%, 100% { transform: none; }
+  20% { transform: rotate(10deg); }
+  45% { transform: rotate(-8deg); }
+  70% { transform: rotate(5deg); }
+  88% { transform: rotate(-2deg); }
+}
+
+/* Fairy lights glow slowly up and down: one change every 4 s, never a blink. */
+.picture .lights > * {
+  animation: lights-glow 4s ease-in-out infinite alternate;
+}
+
+.picture .lights > :nth-child(odd) {
+  animation-delay: -2s;
+}
+
+@keyframes lights-glow {
+  from { opacity: 0.65; }
+  to { opacity: 1; }
+}
+
+.picture .halo {
+  animation: halo-glow 5s ease-in-out infinite alternate;
+}
+
+@keyframes halo-glow {
+  from { opacity: 0.12; }
+  to { opacity: 0.32; }
+}
+
+/* ---- Tiles bounce into their slots ---- */
+.slot--filled .tile,
+.choice.is-right {
+  animation: drop-in 380ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes drop-in {
+  from { opacity: 0.3; transform: translateY(-14px) scale(0.7); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+}
+
+/* ---- Snowflake coins ---- */
+.coin {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 1em;
+  height: 1em;
+  border-radius: 50%;
+  color: #2b5d8f;
+  background: radial-gradient(circle at 35% 30%, #ffffff, #d9ecff 55%, #9cc8f0);
+  box-shadow: inset 0 0 0 0.06em #7fb0de, 0 0.06em 0 rgba(0, 0, 0, 0.2);
+  vertical-align: middle;
+}
+
+.coin-counter {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 64px;
+  padding: 0.3rem 1.1rem 0.3rem 0.5rem;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--ink);
+  background: var(--snow);
+  border: none;
+  border-radius: 999px;
+}
+
+.coin-counter__number {
+  min-width: 2ch;
+  text-align: left;
+}
+
+.coin-counter.pulse-0 .coin { animation: counter-pulse-a 320ms ease-out; }
+.coin-counter.pulse-1 .coin { animation: counter-pulse-b 320ms ease-out; }
+
+@keyframes counter-pulse-a {
+  50% { transform: scale(1.25); }
+}
+
+@keyframes counter-pulse-b {
+  50% { transform: scale(1.25); }
+}
+
+.coin-counter__added {
+  position: absolute;
+  top: -0.5rem;
+  right: -0.3rem;
+  padding: 0 0.45rem;
+  font-size: 1rem;
+  color: #fff;
+  background: var(--accent);
+  border-radius: 999px;
+  pointer-events: none;
+  animation: added-float 1200ms ease-out forwards;
+}
+
+@keyframes added-float {
+  0% { opacity: 0; transform: translateY(6px); }
+  20%, 75% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: translateY(-8px); }
+}
+
+@keyframes added-fade {
+  0% { opacity: 0; }
+  20%, 75% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* Coins fly in an arc: sideways at a steady pace, up and down with easing. */
+.coin-flights {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+}
+
+.coin-flight {
+  position: fixed;
+  width: 0;
+  height: 0;
+  animation: fly-x 700ms linear both;
+}
+
+.coin-flight__y {
+  position: absolute;
+  left: -1.1rem;
+  top: -1.1rem;
+  display: block;
+  animation: fly-y 700ms cubic-bezier(0.3, 0, 0.2, 1) both;
+}
+
+@keyframes fly-x {
+  from { transform: translateX(0); }
+  to { transform: translateX(var(--dx)); }
+}
+
+@keyframes fly-y {
+  0% { transform: translateY(0) scale(1); }
+  30% { transform: translateY(calc(var(--dy) * 0.15 - 40px)) scale(1.2); }
+  100% { transform: translateY(var(--dy)) scale(0.7); }
+}
+
+/* ---- End of round ---- */
+.centre--celebrate {
+  gap: 1rem;
+}
+
+.centre--celebrate .mascot--big .mascot__img {
+  width: clamp(110px, 9.5rem, 240px);
+}
+
+.big-choice.big-choice--wardrobe {
+  min-height: 80px;
+  padding: 0.6rem 1.6rem;
+  font-size: 1.5rem;
+}
+
+.tally {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  padding: 0.5rem 1.4rem;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+}
+
+.tally__row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.35rem;
+}
+
+.tally__flake {
+  display: inline-flex;
+  animation: tally-pop 420ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  animation-delay: var(--d);
+}
+
+@keyframes tally-pop {
+  from { opacity: 0; transform: translateY(10px) scale(0.3); }
+  to { opacity: 1; transform: none; }
+}
+
+.tally__number {
+  min-width: 3ch;
+  font-size: 2.4rem;
+  font-weight: 700;
+}
+
+.burst {
+  position: fixed;
+  left: 50%;
+  top: 42%;
+  z-index: 40;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.burst__piece {
+  position: absolute;
+  left: -0.4rem;
+  top: -0.6rem;
+  width: 0.8rem;
+  height: 1.2rem;
+  background: var(--c);
+  border-radius: 0.15rem;
+  animation: burst-fly 2400ms cubic-bezier(0.15, 0.7, 0.3, 1) both;
+}
+
+.burst__piece--flake {
+  left: -0.8rem;
+  top: -0.8rem;
+  width: auto;
+  height: auto;
+  color: #fff;
+  background: none;
+}
+
+@keyframes burst-fly {
+  0% { opacity: 1; transform: translate(0, 0) scale(0.4) rotate(0deg); }
+  40% { opacity: 1; transform: translate(var(--x), var(--y)) scale(1) rotate(var(--r)); }
+  85% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--x), calc(var(--y) + 28vh)) scale(1) rotate(calc(var(--r) * 2)); }
+}
+
+/* ---- "What's next" strip: activities can be tapped ---- */
+.next-strip li.is-choice {
+  padding: 0;
+}
+
+.next-strip__button {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 64px;
+  padding: 0.45rem 1.1rem;
+  font-weight: 700;
+  color: inherit;
+  background: none;
+  border: none;
+  border-radius: 999px;
+}
+
+.next-strip li.is-choice:not(.is-current) {
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.45);
+}
+
+.next-strip li.is-current .next-strip__button {
+  cursor: default;
+}
+
+/* ---- Pip's wardrobe ---- */
+.wardrobe {
+  display: grid;
+  grid-template-columns: minmax(15rem, 1fr) minmax(0, 2.2fr);
+  gap: 1.5rem;
+  align-items: start;
+}
+
+@media (max-width: 820px), (orientation: portrait) {
+  .wardrobe {
+    grid-template-columns: 1fr;
+  }
+}
+
+.wardrobe__side {
+  display: grid;
+  justify-items: center;
+  gap: 1rem;
+  padding: 1.2rem;
+  background: var(--panel);
+  border-radius: 1.5rem;
+  box-shadow: 0 0.5rem 1.5rem rgba(0, 0, 0, 0.2);
+}
+
+.wardrobe__title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  font-size: 1.8rem;
+}
+
+.wardrobe__pip {
+  width: clamp(130px, 11rem, 260px);
+}
+
+.wardrobe__side .bubble {
+  width: 100%;
+}
+
+.wardrobe__back {
+  font-size: 1.5rem;
+  min-height: 80px;
+}
+
+.wardrobe__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr));
+  align-items: start;
+  gap: 1rem;
+}
+
+@media (max-height: 820px) {
+  .outfit-card__pip {
+    width: 4.6rem;
+  }
+  .wardrobe__pip {
+    width: clamp(110px, 8.5rem, 200px);
+  }
+}
+
+.outfit-card {
+  display: grid;
+  align-content: start;
+  background: var(--panel);
+  border: 4px solid transparent;
+  border-radius: 1.2rem;
+  box-shadow: 0 0.4rem 1rem rgba(0, 0, 0, 0.18);
+}
+
+.outfit-card.is-wearing {
+  border-color: var(--accent);
+}
+
+.outfit-card__main {
+  display: grid;
+  justify-items: center;
+  gap: 0.3rem;
+  width: 100%;
+  min-height: 64px;
+  padding: 0.8rem 0.6rem;
+  background: none;
+  border: none;
+  border-radius: 1rem;
+}
+
+.outfit-card__pip {
+  width: 6rem;
+}
+
+/* Only the big Pip moves on this screen. */
+.outfit-card__pip .pip__bob,
+.outfit-card__pip .pip-lids {
+  animation: none;
+}
+
+.outfit-card__name {
+  display: block;
+  font-size: 1.3rem;
+  font-weight: 700;
+}
+
+.outfit-card__name::first-letter {
+  text-transform: uppercase;
+}
+
+.outfit-card__status {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+  font-size: 1.15rem;
+}
+
+.outfit-card.is-wearing .outfit-card__status {
+  flex-direction: row;
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.outfit-card.is-owned .outfit-card__status {
+  font-weight: 700;
+}
+
+.outfit-card.is-affordable .outfit-card__status {
+  flex-direction: row;
+  font-size: 1.4rem;
+  font-weight: 700;
+}
+
+.outfit-card__more {
+  display: grid;
+  justify-items: center;
+  font-size: 1rem;
+  color: #4a5268;
+}
+
+.saving-bar {
+  display: block;
+  width: 7rem;
+  height: 0.6rem;
+  margin-top: 0.25rem;
+  overflow: hidden;
+  background: #e6ecf5;
+  border-radius: 999px;
+}
+
+.saving-bar > span {
+  display: block;
+  height: 100%;
+  background: #9cc8f0;
+  border-radius: inherit;
+}
+
+.outfit-card__confirm {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0 0.6rem 0.8rem;
+}
+
+.confirm-yes,
+.confirm-no {
+  min-height: 64px;
+  padding: 0.4rem 1rem;
+  font-size: 1.15rem;
+  font-weight: 700;
+  border: none;
+  border-radius: 999px;
+}
+
+.confirm-yes {
+  color: #fff;
+  background: var(--accent);
+}
+
+.confirm-no {
+  background: #eef2f8;
+}
+
+/* ---- Teacher settings ---- */
+.gear-button {
+  --icon-hole: #2c3d6a;
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 48px;
+  height: 48px;
+  color: rgba(255, 255, 255, 0.55);
+  background: rgba(255, 255, 255, 0.1);
+  border: none;
+  border-radius: 50%;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.gear-ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.gear-ring circle {
+  fill: none;
+  stroke: #ffd37a;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+}
+
+.gear-button.is-holding .gear-ring circle {
+  animation: ring-fill 3s linear forwards;
+}
+
+@keyframes ring-fill {
+  to { stroke-dashoffset: 0; }
+}
+
+.teacher-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: rgba(15, 20, 35, 0.6);
+}
+
+.teacher-dialog {
+  display: grid;
+  gap: 0.9rem;
+  width: min(30rem, 100%);
+  max-height: 100%;
+  overflow: auto;
+  padding: 1.4rem;
+  font-size: 1rem;
+  color: var(--ink);
+  background: #fff;
+  border-radius: 1.2rem;
+}
+
+.teacher-panel {
+  width: min(36rem, 100%);
+}
+
+.teacher-dialog h2 {
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+.gate-question,
+.gate-typed {
+  margin: 0;
+  font-size: 2rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.gate-typed {
+  min-height: 2.8rem;
+  border-bottom: 3px solid #dde5f0;
+}
+
+.gate-note {
+  margin: 0;
+  text-align: center;
+  color: #4a5268;
+}
+
+.numpad {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+}
+
+.numpad button {
+  min-height: 56px;
+  font-size: 1.5rem;
+  font-weight: 700;
+  background: #f4f7fc;
+  border: 2px solid #dde5f0;
+  border-radius: 0.8rem;
+}
+
+.numpad .numpad__ok {
+  color: #fff;
+  background: var(--accent);
+  border-color: transparent;
+}
+
+.numpad .numpad__ok:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.teacher-primary,
+.teacher-secondary,
+.teacher-danger {
+  min-height: 52px;
+  padding: 0.5rem 1.2rem;
+  font-weight: 700;
+  border: 2px solid transparent;
+  border-radius: 999px;
+}
+
+.teacher-primary {
+  color: #fff;
+  background: var(--accent);
+}
+
+.teacher-secondary {
+  background: #fff;
+  border-color: #c9d3e3;
+}
+
+.teacher-danger {
+  color: #fff;
+  background: #8a2a1f;
+}
+
+.setting {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid #e6ecf5;
+}
+
+.setting--column {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.setting__name {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.setting__help {
+  margin: 0.2rem 0 0;
+  color: #4a5268;
+}
+
+.switch {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  gap: 0.5rem;
+  min-height: 48px;
+  padding: 0.3rem 0.8rem 0.3rem 0.3rem;
+  font-weight: 700;
+  background: #eef2f8;
+  border: 2px solid #c9d3e3;
+  border-radius: 999px;
+}
+
+.switch__knob {
+  position: relative;
+  width: 2.2rem;
+  height: 1.3rem;
+  background: #c9d3e3;
+  border-radius: 999px;
+}
+
+.switch__knob::after {
+  content: '';
+  position: absolute;
+  top: 0.15rem;
+  left: 0.15rem;
+  width: 1rem;
+  height: 1rem;
+  background: #fff;
+  border-radius: 50%;
+  transition: transform 150ms;
+}
+
+.switch[aria-checked='true'] .switch__knob {
+  background: var(--accent);
+}
+
+.switch[aria-checked='true'] .switch__knob::after {
+  transform: translateX(0.9rem);
+}
+
+.reset-confirm {
+  padding: 0.8rem;
+  background: #fdf3ee;
+  border-radius: 0.8rem;
+}
+
+.reset-confirm p {
+  margin: 0 0 0.6rem;
+}
+
+.reset-confirm__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+/* ---- Calm mode: much less movement. Pip still blinks; speech is unchanged. ---- */
+.is-calm .snow-layer {
+  animation: none;
+}
+
+.is-calm .snow-layer--near {
+  display: none;
+}
+
+.is-calm .pip__bob,
+.is-calm .pip .pip__act,
+.is-calm .pip .pip-wing-l,
+.is-calm .pip .pip-wing-r,
+.is-calm .pip .pip-scarf-tail,
+.is-calm .picture .lights > *,
+.is-calm .picture .halo,
+.is-calm .picture .critter,
+.is-calm .tally__flake {
+  animation: none;
+}
+
+.is-calm .pip.cheer-0 .pip__act { animation: calm-tilt-a 700ms ease-in-out; }
+.is-calm .pip.cheer-1 .pip__act { animation: calm-tilt-b 700ms ease-in-out; }
+.is-calm .picture.react-0 .critter { animation: calm-tilt-a 900ms ease-in-out; }
+.is-calm .picture.react-1 .critter { animation: calm-tilt-b 900ms ease-in-out; }
+
+.is-calm .mascot__img.is-dancing {
+  animation: gentle-wiggle 2s ease-in-out 2;
+}
+
+@keyframes calm-tilt-a {
+  50% { transform: rotate(2deg); }
+}
+
+@keyframes calm-tilt-b {
+  50% { transform: rotate(2deg); }
+}
+
+.is-calm .slot--filled .tile,
+.is-calm .choice.is-right {
+  animation: fade-in 250ms ease-out;
+}
+
+.is-calm .coin-counter .coin {
+  animation: none;
+}
+
+.is-calm .coin-counter__added {
+  animation: added-fade 1500ms ease-out forwards;
+}

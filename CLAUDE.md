@@ -175,7 +175,7 @@ Built to be used in classrooms, with a teacher view of each child's progress.
 ## Working rules
 
 - Make minimal change-sets only. No refactoring of unrelated code, no scope creep.
-- Return full edited files, paste-ready.
+- In Claude Code, edit and commit files directly. Do not paste file contents into chat.
 - The ground truth is a real browser check, not tool fetch results.
 - Build one game properly before starting another. Deferred until after the pilot:
   - augmented reality

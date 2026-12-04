@@ -1,4 +1,8 @@
-import type { Content } from './types';
+import { OUTFIT_SLOTS, REACTIONS, type Content } from './types';
+import { hasPart } from './svg';
+
+/** Parts of the mascot SVG that the animations move. Every theme's mascot needs them. */
+export const MASCOT_PARTS = ['pip-body', 'pip-wing-l', 'pip-wing-r', 'pip-eyes', 'pip-lids', 'pip-scarf', 'pip-feet'];
 
 /** Size words may only be used when the picture shows something to compare size against. */
 export const SIZE_WORDS = ['big', 'tiny', 'small', 'little', 'huge', 'large', 'giant', 'enormous'];
@@ -28,11 +32,38 @@ export function validateContent(c: Content): string[] {
     }
   }
   if (!c.assets[c.theme.mascot.image]) problems.push(`Mascot image ${c.theme.mascot.image} is missing.`);
+  const mascotSvg = c.svgs[c.theme.mascot.image];
+  if (!mascotSvg) problems.push(`Mascot ${c.theme.mascot.image} must be an SVG.`);
+  else {
+    for (const part of MASCOT_PARTS) {
+      if (!hasPart(mascotSvg, part)) problems.push(`Mascot SVG has no element with class "${part}".`);
+    }
+  }
+  if (!Number.isInteger(c.coinsPerItem) || c.coinsPerItem < 1) problems.push('coinsPerItem must be a whole number of 1 or more.');
+
+  const wardrobeIds = new Set<string>();
+  const defaults = c.wardrobe.items.filter((w) => w.default);
+  if (defaults.length !== 1 || defaults[0].slot !== 'neck' || defaults[0].price !== 0) {
+    problems.push('Wardrobe needs exactly one default item: a free neck item.');
+  }
+  for (const w of c.wardrobe.items) {
+    const where = `Wardrobe item ${w.id}`;
+    if (wardrobeIds.has(w.id)) problems.push(`${where}: id is used twice.`);
+    wardrobeIds.add(w.id);
+    if (!OUTFIT_SLOTS.includes(w.slot)) problems.push(`${where}: unknown slot "${w.slot}".`);
+    if (!Number.isInteger(w.price) || w.price < 0) problems.push(`${where}: price must be a whole number of 0 or more.`);
+    if (w.slot === 'neck' && !w.scarfColour) problems.push(`${where}: neck items need a scarfColour.`);
+    if (w.slot !== 'neck' && (!w.asset || !c.svgs[w.asset])) problems.push(`${where}: SVG asset ${w.asset} is missing.`);
+  }
 
   for (const [name, bank] of Object.entries(c.wordbanks)) {
     for (const item of bank.items) {
       const where = `Word bank ${name}, item ${item.id}`;
       if (!c.assets[item.picture]) problems.push(`${where}: picture ${item.picture} is missing.`);
+      else if (!c.svgs[item.picture] || !hasPart(c.svgs[item.picture], 'critter')) {
+        problems.push(`${where}: picture must be an SVG with the animal or object in a group with class "critter".`);
+      }
+      if (!REACTIONS.includes(item.reaction)) problems.push(`${where}: reaction must be one of ${REACTIONS.join(', ')}.`);
       if (item.fits.length < 2) problems.push(`${where}: needs at least 2 fitting words.`);
       if (item.notFits.length < 2) problems.push(`${where}: needs at least 2 non-fitting words.`);
       if (item.phrase.length < 1) problems.push(`${where}: phrase is empty.`);
