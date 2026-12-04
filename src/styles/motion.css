@@ -17,6 +17,11 @@
   z-index: 1;
 }
 
+/* Above the game, so teacher settings (drawn from the top bar) cover everything. */
+.app > .topbar {
+  z-index: 2;
+}
+
 .screen {
   display: grid;
 }

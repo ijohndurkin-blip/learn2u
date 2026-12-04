@@ -42,7 +42,7 @@ export function TeacherPanel({ onClose }: { onClose: () => void }) {
         <div className="setting setting--column">
           <p className="setting__name">Coins and outfits</p>
           <p className="setting__help">
-            Snowflakes and Pip&apos;s outfits are kept on this device only. Pupils cannot lose them.
+            Snowflakes and Pip&apos;s outfits are kept on this device only. They only go down when a pupil chooses to buy an outfit.
           </p>
           {resetDone ? (
             <p className="setting__help" role="status">
