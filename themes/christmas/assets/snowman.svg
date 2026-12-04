@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img"><defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16213F"/><stop offset="1" stop-color="#34497E"/></linearGradient></defs><rect width="400" height="300" fill="url(#sky)"/><circle cx="340" cy="55" r="26" fill="#F6F1D3"/><circle cx="330" cy="50" r="5" fill="#E6DFB8"/><g fill="#FFFFFF" opacity="0.8"><circle cx="40" cy="70" r="2"/><circle cx="120" cy="95" r="1.5"/><circle cx="210" cy="60" r="2"/><circle cx="270" cy="110" r="1.5"/><circle cx="80" cy="140" r="1.5"/><circle cx="380" cy="130" r="2"/></g><path d="M0 22 Q100 52 200 26 T400 24" stroke="#2A2F3A" stroke-width="2" fill="none"/><g class="lights"><circle cx="30" cy="31" r="6" fill="#F2C94C"/><circle cx="75" cy="40" r="6" fill="#EB5757"/><circle cx="120" cy="41" r="6" fill="#6FCF97"/><circle cx="165" cy="33" r="6" fill="#56CCF2"/><circle cx="235" cy="29" r="6" fill="#F2C94C"/><circle cx="280" cy="35" r="6" fill="#EB5757"/><circle cx="325" cy="33" r="6" fill="#6FCF97"/><circle cx="370" cy="27" r="6" fill="#56CCF2"/></g><path d="M0 235 Q90 215 200 230 T400 225 V300 H0 Z" fill="#F4F7FC"/>
+<g class="critter">
+<g stroke="#7A5236" stroke-width="6" stroke-linecap="round" fill="none"><path d="M158 150 L110 118"/><path d="M128 130 L116 108"/><path d="M242 150 L292 120"/><path d="M270 134 L284 112"/></g>
+<circle cx="200" cy="216" r="62" fill="#FFFFFF" stroke="#BCCBE3" stroke-width="3"/>
+<circle cx="200" cy="148" r="44" fill="#FFFFFF" stroke="#BCCBE3" stroke-width="3"/>
+<circle cx="200" cy="92" r="32" fill="#FFFFFF" stroke="#BCCBE3" stroke-width="3"/>
+<rect x="166" y="60" width="68" height="9" rx="4" fill="#2B2B33"/>
+<rect x="178" y="30" width="44" height="34" rx="5" fill="#2B2B33"/>
+<rect x="178" y="52" width="44" height="8" fill="#D9372B"/>
+<circle cx="188" cy="86" r="4" fill="#2B2B33"/><circle cx="212" cy="86" r="4" fill="#2B2B33"/>
+<path d="M200 94 L238 100 L200 106 Z" fill="#F2994A"/>
+<g fill="#2B2B33"><circle cx="184" cy="106" r="2.6"/><circle cx="192" cy="111" r="2.6"/><circle cx="200" cy="112" r="2.6"/><circle cx="208" cy="111" r="2.6"/></g>
+<path d="M166 118 Q200 138 234 118 L236 132 Q200 152 164 132 Z" fill="#D9372B"/>
+<path d="M214 136 L232 174 L216 180 L204 142 Z" fill="#D9372B"/>
+<g fill="#2B2B33"><circle cx="200" cy="164" r="4.5"/><circle cx="200" cy="184" r="4.5"/><circle cx="200" cy="204" r="4.5"/></g>
+<ellipse data-hint="body" cx="200" cy="200" rx="76" ry="84" fill="none" stroke="#FFD37A" stroke-width="5" opacity="0" pointer-events="none"/>
+</g>
+</svg>

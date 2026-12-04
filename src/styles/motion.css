@@ -576,32 +576,6 @@
   100% { opacity: 0; transform: translate(var(--x), calc(var(--y) + 28vh)) scale(1) rotate(calc(var(--r) * 2)); }
 }
 
-/* ---- "What's next" strip: activities can be tapped ---- */
-.next-strip li.is-choice {
-  padding: 0;
-}
-
-.next-strip__button {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  min-height: 64px;
-  padding: 0.45rem 1.1rem;
-  font-weight: 700;
-  color: inherit;
-  background: none;
-  border: none;
-  border-radius: 999px;
-}
-
-.next-strip li.is-choice:not(.is-current) {
-  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.45);
-}
-
-.next-strip li.is-current .next-strip__button {
-  cursor: default;
-}
-
 /* ---- Pip's wardrobe ---- */
 .wardrobe {
   display: grid;
@@ -952,6 +926,90 @@
 .setting__help {
   margin: 0.2rem 0 0;
   color: #4a5268;
+}
+
+.setting__name--small {
+  font-size: 1rem;
+}
+
+.level-options {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.level-options legend {
+  padding: 0;
+  margin-bottom: 0.4rem;
+}
+
+.level-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+  padding: 0.5rem 0.6rem;
+  border: 2px solid #e6ecf5;
+  border-radius: 0.8rem;
+}
+
+.level-option input {
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin-top: 0.15rem;
+  accent-color: var(--accent);
+}
+
+.level-option .setting__help {
+  display: block;
+}
+
+.level-now {
+  margin: 0;
+  padding: 0.6rem 0.8rem;
+  background: #eef6f3;
+  border-radius: 0.8rem;
+}
+
+.level-rules {
+  margin: 0;
+  padding-left: 1.2rem;
+  color: #4a5268;
+}
+
+.log-wrap {
+  max-height: 16rem;
+  overflow: auto;
+  border: 1px solid #e6ecf5;
+  border-radius: 0.6rem;
+}
+
+.session-log {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+
+.session-log th,
+.session-log td {
+  padding: 0.4rem 0.6rem;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid #e6ecf5;
+}
+
+.session-log th {
+  position: sticky;
+  top: 0;
+  background: #f4f7fc;
+}
+
+.session-log__note td {
+  color: #4a5268;
+  font-style: italic;
+  background: #fafbfd;
 }
 
 .switch {

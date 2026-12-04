@@ -1,1 +1,15 @@
-{ "activeTheme": "christmas", "coinsPerItem": 2 }
+{
+  "activeTheme": "christmas",
+  "coinsPerItem": 2,
+  "adaptation": {
+    "roundSize": 6,
+    "firstPictureChoices": 3,
+    "defaultStartLevel": 1,
+    "minLevel": 1,
+    "maxLevel": 5,
+    "upAfterInARow": 3,
+    "upMaxHintStep": 0,
+    "downAfterInARow": 2,
+    "downMinHintStep": 2
+  }
+}

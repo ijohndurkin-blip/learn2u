@@ -7,7 +7,6 @@
       "title": "Spot it",
       "concept": "noun-phrase",
       "objectiveIds": ["EN-Y2-GPS-ENP", "EN-Y2-GPS-TERM-NP"],
-      "roundSize": 4,
       "wordbank": "noun-phrase"
     },
     {
@@ -17,7 +16,6 @@
       "title": "Build it",
       "concept": "noun-phrase",
       "objectiveIds": ["EN-Y2-GPS-ENP"],
-      "roundSize": 4,
       "wordbank": "noun-phrase"
     }
   ]

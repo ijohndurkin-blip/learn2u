@@ -1,5 +1,5 @@
 {
-  "_rules": "Content rules (checked by a person; the loader checks the ones marked *): 1) Every fits word must be visible in the picture. 2) Every notFits word must be visibly contradicted by the picture (colour, shape or texture). No sound, feeling or other unseeable words. 3*) Size words (big, tiny, small, little, huge, large, giant) are only allowed when sizeComparison is true, meaning the picture shows something to compare size against; otherwise use colour, shape or texture words. 4*) phrase words must come from fits. 5*) Every child-facing line (these hints, the item alt text, and every line in theme.json) is a wondering or an invitation, never a command (PDA-aware): no sentence in it starts with look, tap, find, choose, pick, put, drag, try, press, click or collect. Say \"describing words\" to children; \"noun phrase\" is for teachers only. 6*) hint and hints.specific are needed for every item (the miss 3 and miss 4 lines live in theme.json, because they depend on what faded); each focus part must exist as a data-hint marker in the item's picture. 7) All words and pictures are original.",
+  "_rules": "Content rules (checked by a person; the loader checks the ones marked *): 1) Every fits word must be visible in the picture. 2) Every notFits word must be visibly contradicted by the picture (colour, shape or texture). No sound, feeling or other unseeable words. 3*) Size words (big, tiny, small, little, huge, large, giant) are only allowed when sizeComparison is true, meaning the picture shows something to compare size against; otherwise use colour, shape or texture words. 4*) phrase words must come from fits. 5*) Every child-facing line (these hints, the item alt text, and every line in theme.json) is a wondering or an invitation, never a command (PDA-aware): no sentence in it starts with look, tap, find, choose, pick, put, drag, try, press, click or collect. Say \"describing words\" to children; \"noun phrase\" is for teachers only. 6*) hint and hints.specific are needed for every item (the miss 3 and miss 4 lines live in theme.json, because they depend on what faded); each focus part must exist as a data-hint marker in the item's picture. 7) All words and pictures are original. 8) Level 5 (closest choices): notFitsHard has the same kind of word as the fitting words (colour for colour, pattern for pattern, texture for texture), each one visibly contradicted by the picture, and fits + notFitsHard gives a bank of 6 to 8 tiles. Never use a word the subject, or something it is holding or sitting on, actually shows (for example 'white' for the fox, which has cream patches, or 'brown' for the robin). Avoid colour words that match the string of lights (yellow, red, green, blue) unless the word is one of the item's fits. hard.hint and hard.specific are spoken only (level 5 never highlights the picture), so they must describe what to think about without relying on the highlight. 9) Level numbers and names are for teachers only: no child-facing line may mention them, or say anything is harder or easier.",
   "items": [
     {
       "id": "fox",
@@ -17,7 +17,12 @@
         "focus": ["fur"]
       },
       "reaction": "hop",
-      "audio": null
+      "audio": null,
+      "notFitsHard": ["smooth", "spotty", "grey", "purple", "pink"],
+      "hard": {
+        "hint": "I wonder what the fox's coat would feel like to stroke… and what colour it is.",
+        "specific": "I wonder about the fox's bushy tail… Is it smooth, or soft and puffy? What colour is it?"
+      }
     },
     {
       "id": "robin",
@@ -35,7 +40,12 @@
         "focus": ["chest"]
       },
       "reaction": "hop",
-      "audio": null
+      "audio": null,
+      "notFitsHard": ["square", "stripy", "spotty", "purple", "pink"],
+      "hard": {
+        "hint": "I wonder what shape the robin's body is, and what colour its front is…",
+        "specific": "I wonder about the robin's front… Is it round like a ball, or does it have corners? What colour is it?"
+      }
     },
     {
       "id": "hedgehog",
@@ -53,7 +63,12 @@
         "focus": ["spikes", "boot"]
       },
       "reaction": "wiggle",
-      "audio": null
+      "audio": null,
+      "notFitsHard": ["big", "huge", "smooth", "fluffy", "grey"],
+      "hard": {
+        "hint": "I wonder what the hedgehog's back would feel like… and how it compares with the boot.",
+        "specific": "I wonder about the hedgehog's back… Is it smooth, or does it have lots of points? How does the hedgehog compare with the boot beside it?"
+      }
     },
     {
       "id": "lantern",
@@ -69,6 +84,103 @@
       "hints": {
         "specific": "I wonder what the lantern's glass looks like… Can you see how it shines?",
         "focus": ["glass"]
+      },
+      "reaction": "sway",
+      "audio": null,
+      "notFitsHard": ["dull", "square", "stripy", "purple", "pink"],
+      "hard": {
+        "hint": "I wonder how the lantern's glass looks in the dark… and what colour it is.",
+        "specific": "I wonder about the lantern's glass… Does it shine, or is it dull? What colour does it glow?"
+      }
+    },
+    {
+      "id": "cat",
+      "picture": "cat.svg",
+      "alt": "A stripy grey cat with yellow eyes sitting on a snowy wall at night",
+      "determiner": "the",
+      "noun": "cat",
+      "sizeComparison": false,
+      "fits": ["stripy", "grey"],
+      "notFits": ["spotty", "purple", "orange"],
+      "notFitsHard": ["spotty", "plain", "ginger", "brown", "white"],
+      "phrase": ["stripy", "grey"],
+      "hint": "I wonder what pattern the cat's fur has…",
+      "hints": {
+        "specific": "I wonder about the cat's tail… Can you see the lines on its fur?",
+        "focus": ["fur", "tail"]
+      },
+      "hard": {
+        "hint": "I wonder what pattern the cat's coat has, and what colour it is…",
+        "specific": "I wonder about the cat's coat… Does it have spots, stripes, or no pattern at all? What colour is it?"
+      },
+      "reaction": "hop",
+      "audio": null
+    },
+    {
+      "id": "snowman",
+      "picture": "snowman.svg",
+      "alt": "A round white snowman with a red scarf, a black hat and a carrot nose",
+      "determiner": "the",
+      "noun": "snowman",
+      "sizeComparison": false,
+      "fits": ["round", "white"],
+      "notFits": ["square", "purple", "stripy"],
+      "notFitsHard": ["square", "purple", "pink", "stripy"],
+      "phrase": ["round", "white"],
+      "hint": "I wonder what shape the snowman's body is…",
+      "hints": {
+        "specific": "I wonder about the snowman's tummy… What shape is it, and what colour is snow?",
+        "focus": ["body"]
+      },
+      "hard": {
+        "hint": "I wonder what shape the snowman's body is, and what colour it is…",
+        "specific": "I wonder about the snowman's body… Is it round like a ball, or does it have corners? What colour is snow?"
+      },
+      "reaction": "wiggle",
+      "audio": null
+    },
+    {
+      "id": "dog",
+      "picture": "dog.svg",
+      "alt": "A curly brown dog wearing a red collar, sitting in the snow",
+      "determiner": "the",
+      "noun": "dog",
+      "sizeComparison": false,
+      "fits": ["curly", "brown"],
+      "notFits": ["stripy", "purple", "spiky"],
+      "notFitsHard": ["straight", "smooth", "grey", "white", "stripy"],
+      "phrase": ["curly", "brown"],
+      "hint": "I wonder what the dog's fur looks like…",
+      "hints": {
+        "specific": "I wonder about the dog's head and ears… Can you see how the fur twists?",
+        "focus": ["fur"]
+      },
+      "hard": {
+        "hint": "I wonder what the dog's coat looks like… is it straight or twisty?",
+        "specific": "I wonder about the dog's coat… Does it lie flat and smooth, or is it twisty? What colour is it?"
+      },
+      "reaction": "hop",
+      "audio": null
+    },
+    {
+      "id": "hat",
+      "picture": "hat.svg",
+      "alt": "A woolly green hat with a bobble on a snowy fence post",
+      "determiner": "the",
+      "noun": "hat",
+      "sizeComparison": false,
+      "fits": ["woolly", "green"],
+      "notFits": ["shiny", "purple", "spotty"],
+      "notFitsHard": ["shiny", "smooth", "purple", "pink", "spotty"],
+      "phrase": ["woolly", "green"],
+      "hint": "I wonder what the hat is made of…",
+      "hints": {
+        "specific": "I wonder about the hat… Can you see the stitches?",
+        "focus": ["wool"]
+      },
+      "hard": {
+        "hint": "I wonder what the hat is made from, and what colour it is…",
+        "specific": "I wonder about the hat… Is it shiny like glass, or soft and woolly? What colour is it?"
       },
       "reaction": "sway",
       "audio": null

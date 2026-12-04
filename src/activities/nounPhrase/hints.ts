@@ -38,9 +38,12 @@ export function hintLine(
   return lines.hintTogether;
 }
 
-/** Parts of the picture to highlight. Only from rung 2, and only while the item is still open. */
-export function pictureFocus(level: HintLevel, hints: HintLadderText, complete: boolean): string[] {
-  return level >= 2 && !complete ? hints.focus : [];
+/**
+ * Parts of the picture to highlight. Only from rung 2, and only while the item is still open.
+ * At a level whose hints are spoken only (`highlight` false), the picture is never highlighted.
+ */
+export function pictureFocus(level: HintLevel, hints: HintLadderText, complete: boolean, highlight = true): string[] {
+  return highlight && level >= 2 && !complete ? hints.focus : [];
 }
 
 // ---- Spot it ----
@@ -96,10 +99,13 @@ export function fadeAfterMiss(
   return out;
 }
 
-/** The tile that glows on rung 4: the next word of the phrase that is not in a slot yet. */
-export function glowingTile(level: HintLevel, item: NounPhraseItem, placed: ReadonlySet<string>): string | null {
+/**
+ * The tile that glows on rung 4: the next word of the phrase that is not in a slot yet.
+ * With one space only the first phrase word is ever needed.
+ */
+export function glowingTile(level: HintLevel, item: NounPhraseItem, placed: ReadonlySet<string>, slots = 2): string | null {
   if (level < 4) return null;
-  return item.phrase.find((w) => !placed.has(w)) ?? null;
+  return item.phrase.slice(0, slots).find((w) => !placed.has(w)) ?? null;
 }
 
 /** Tracks the rung for the item on screen and records the highest rung reached. In memory only. */
@@ -125,9 +131,10 @@ export function useHintLadder(activity: 'spot' | 'build') {
       if (recordRef.current) recordHintLevel(recordRef.current, next);
       return next;
     },
-    /** The child finished the item. */
-    complete() {
+    /** The child finished the item. Returns the highest rung it took (0 = no hints). */
+    complete(): HintLevel {
       if (recordRef.current) completeHintRecord(recordRef.current);
+      return levelRef.current;
     },
   };
 }

@@ -1,8 +1,9 @@
 import objectivesFile from '../../data/objectives.json';
 import conceptsFile from '../../data/concepts.json';
 import activitiesFile from '../../data/activities.json';
+import levelsFile from '../../data/levels.json';
 import config from '../../data/config.json';
-import type { Activity, Concept, Content, Objective, Theme, Wardrobe, WordBank, WordClass, WordClassStyle } from './types';
+import type { Activity, AdaptationConfig, Concept, Content, LevelDef, Objective, Theme, Wardrobe, WordBank, WordClass, WordClassStyle } from './types';
 import { validateContent } from './validate';
 import { prepareSvg } from './svg';
 
@@ -30,6 +31,8 @@ export function loadContent(themeId: string = config.activeTheme): Content {
     concepts: conceptsFile.concepts as Concept[],
     wordClasses: conceptsFile.wordClasses as Record<WordClass, WordClassStyle>,
     activities: activitiesFile.activities as Activity[],
+    levels: levelsFile.levels as LevelDef[],
+    adaptation: config.adaptation as AdaptationConfig,
     theme,
     wordbanks: filesFor(wordbankFiles, `/themes/${themeId}/wordbanks/`),
     assets: filesFor(assetFiles, `/themes/${themeId}/assets/`),

@@ -1,29 +1,29 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { Activity, Content } from '../../data/types';
+import type { Content, HintLevel, LevelDef, NounPhraseItem } from '../../data/types';
 import { chime, speak } from '../../audio/speak';
 import { playSfx } from '../../audio/sfx';
 import { Mascot } from '../../components/Mascot';
 import { Picture } from '../../components/Picture';
 import { Tile } from '../../components/Tile';
 import { Icon } from '../../components/Icon';
-import { allFound, buildSpotRound, capitalise, fillLine, type SpotTask } from './check';
+import { allFound, buildSpotTask, capitalise, fillLine, type SpotTask } from './check';
 import { glowingWordIndex, hintLine, pictureFocus, spotFadedCount, spotOptionFaded, spotOptionGlowing, spotWordFaded, useHintLadder } from './hints';
 
 interface SpotItProps {
   content: Content;
-  activity: Activity;
-  onProgress: (done: number, total: number) => void;
-  /** Called once when an item is finished, with where the reward should fly from. */
-  onItemComplete?: (from: Element | null) => void;
-  onDone: () => void;
+  item: NounPhraseItem;
+  /** The level decides which Spot it task this is. */
+  levelDef: LevelDef;
+  /** Called once when the item is finished, with where the reward should fly from and the highest hint step it took. */
+  onComplete: (from: Element | null, hintStep: HintLevel) => void;
+  /** The child chose to go on to the next item. */
+  onNext: () => void;
 }
 
-/** Spot it: recognise expanded noun phrases and the describing words inside them. */
-export function SpotIt({ content, activity, onProgress, onItemComplete, onDone }: SpotItProps) {
+/** Spot it, one item: recognise an expanded noun phrase (which tells us more), or the describing words inside one (find them). */
+export function SpotIt({ content, item, levelDef, onComplete, onNext }: SpotItProps) {
   const { theme, wordClasses, svgs } = content;
-  const items = content.wordbanks[activity.wordbank].items;
-  const round = useMemo(() => buildSpotRound(items, activity.roundSize), [items, activity.roundSize]);
-  const [index, setIndex] = useState(0);
+  const task: SpotTask = useMemo(() => buildSpotTask(item, levelDef.task as 'whichMore' | 'find'), [item, levelDef.task]);
   const [found, setFound] = useState<Set<number>>(new Set());
   const [chosen, setChosen] = useState<number | null>(null);
   const [line, setLine] = useState('');
@@ -34,21 +34,15 @@ export function SpotIt({ content, activity, onProgress, onItemComplete, onDone }
   const ladder = useHintLadder('spot');
   const { level } = ladder;
 
-  const task: SpotTask = round[index];
   const vars = { noun: task.item.noun };
   const prompt = fillLine(task.kind === 'whichMore' ? theme.lines.whichMorePrompt : theme.lines.findPrompt, vars);
 
   useEffect(() => {
-    setFound(new Set());
-    setChosen(null);
-    setComplete(false);
-    setReact(0);
     ladder.reset(task.item.id, task.kind);
     setLine(prompt);
     speak(prompt);
-    onProgress(index, round.length);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [index]);
+  }, []);
 
   function praise(): string {
     const p = theme.lines.praise;
@@ -58,14 +52,14 @@ export function SpotIt({ content, activity, onProgress, onItemComplete, onDone }
   function succeed(phrase: string) {
     const said = `${praise()} ${capitalise(phrase)}.`;
     setComplete(true);
-    ladder.complete();
+    const hintStep = ladder.complete();
     setLine(said);
     chime();
     playSfx('cheer');
     setCheer((c) => c + 1);
     setReact((r) => r + 1);
     speak(said);
-    onItemComplete?.(answerRef.current);
+    onComplete(answerRef.current, hintStep);
   }
 
   /** A try that did not fit: Pip moves one rung up the hint ladder. Rung 1 is the usual wondering. */
@@ -76,17 +70,9 @@ export function SpotIt({ content, activity, onProgress, onItemComplete, onDone }
     speak(hint);
   }
 
-  function next() {
-    if (index + 1 < round.length) setIndex(index + 1);
-    else {
-      onProgress(round.length, round.length);
-      onDone();
-    }
-  }
-
   return (
     <div className="stage">
-      <Picture svg={svgs[task.item.picture]} alt={task.item.alt} reaction={task.item.reaction} reactKey={react} focus={pictureFocus(level, task.item.hints, complete)} />
+      <Picture svg={svgs[task.item.picture]} alt={task.item.alt} reaction={task.item.reaction} reactKey={react} focus={pictureFocus(level, task.item.hints, complete, levelDef.pictureHighlight)} />
       <div className="task">
         <Mascot line={line} icon={<Icon name="magnifier" />} cheerKey={cheer} />
 
@@ -150,7 +136,7 @@ export function SpotIt({ content, activity, onProgress, onItemComplete, onDone }
 
         <div className="next-row">
           {complete && (
-            <button type="button" className="next-button" onClick={next}>
+            <button type="button" className="next-button" onClick={onNext}>
               <span>{theme.lines.nextItem}</span>
               <Icon name="arrow" />
             </button>

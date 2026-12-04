@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { loadContent } from '../../data/load';
 import type { HintLevel, NounPhraseItem } from '../../data/types';
-import { buildSpotRound, type FindTask, type WhichMoreTask } from './check';
+import { buildSpotTask, type FindTask, type WhichMoreTask } from './check';
 import {
   fadeAfterMiss,
   glowingTile,
@@ -51,7 +51,8 @@ describe('hint ladder', () => {
   });
 
   it('counts what is faded in each Spot it task', () => {
-    const [which, find] = buildSpotRound([fox, { ...fox, id: 'b' }], 2, () => 0.5) as [WhichMoreTask, FindTask];
+    const which = buildSpotTask(fox, 'whichMore', () => 0.5) as WhichMoreTask;
+    const find = buildSpotTask(fox, 'find') as FindTask;
     expect(spotFadedCount(2, which, new Set())).toBe(0);
     expect(spotFadedCount(3, which, new Set())).toBe(1);
     expect(spotFadedCount(3, find, new Set())).toBe(2); // "the" and the noun
@@ -62,6 +63,13 @@ describe('hint ladder', () => {
     expect(pictureFocus(1, fox.hints, false)).toEqual([]);
     expect(pictureFocus(2, fox.hints, false)).toEqual(fox.hints.focus);
     expect(pictureFocus(4, fox.hints, true)).toEqual([]);
+  });
+
+  it('never highlights the picture at the closest-choices level: hints are spoken only', () => {
+    const closest = content.levels.find((l) => !l.pictureHighlight)!;
+    expect(closest.level).toBe(5);
+    for (const rung of [0, 1, 2, 3, 4] as HintLevel[]) expect(pictureFocus(rung, fox.hints, false, closest.pictureHighlight)).toEqual([]);
+    for (const l of content.levels.filter((x) => x.level < 5)) expect(pictureFocus(2, fox.hints, false, l.pictureHighlight)).toEqual(fox.hints.focus);
   });
 
   it('Spot it fades wrong options from rung 3 and glows the right one at rung 4', () => {
@@ -75,7 +83,7 @@ describe('hint ladder', () => {
   });
 
   it('Spot it glows the next describing word still to find', () => {
-    const task = buildSpotRound([fox, { ...fox, id: 'b' }], 2, () => 0.5)[1] as FindTask;
+    const task = buildSpotTask(fox, 'find') as FindTask;
     expect(glowingWordIndex(3, task, new Set())).toBe(-1);
     expect(glowingWordIndex(4, task, new Set())).toBe(1);
     expect(glowingWordIndex(4, task, new Set([1]))).toBe(2);
@@ -97,5 +105,19 @@ describe('hint ladder', () => {
     expect(glowingTile(4, fox, new Set())).toBe('fluffy');
     expect(glowingTile(4, fox, new Set(['fluffy']))).toBe('orange');
     expect(glowingTile(4, fox, new Set(['fluffy', 'orange']))).toBeNull();
+  });
+
+  it('with one space, only the first phrase word ever glows', () => {
+    expect(glowingTile(4, fox, new Set(), 1)).toBe('fluffy');
+    expect(glowingTile(4, fox, new Set(['fluffy']), 1)).toBeNull();
+    expect(glowingTile(3, fox, new Set(), 1)).toBeNull();
+  });
+
+  it('the closest-choices level fades and glows the same way, using its own wrong words', () => {
+    const bankL5 = ['fluffy', 'orange', ...fox.notFitsHard];
+    const third = fadeAfterMiss(3, new Set(), bankL5, fox, 'grey');
+    expect([...third]).toEqual(['grey']);
+    const fourth = fadeAfterMiss(4, third, bankL5, fox, 'pink');
+    expect([...fourth].sort()).toEqual([...fox.notFitsHard].sort());
   });
 });

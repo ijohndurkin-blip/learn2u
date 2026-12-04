@@ -1,4 +1,4 @@
-import type { NounPhraseItem } from '../../data/types';
+import type { BankSpec, NounPhraseItem } from '../../data/types';
 
 export type Rng = () => number;
 
@@ -51,33 +51,35 @@ export interface FindTask {
 
 export type SpotTask = WhichMoreTask | FindTask;
 
-/** A Spot it round: alternates "which tells us more?" and "find the describing words". */
-export function buildSpotRound(items: NounPhraseItem[], size: number, rng: Rng = Math.random): SpotTask[] {
-  const picked = shuffle(items, rng).slice(0, Math.min(size, items.length));
-  return picked.map((item, i): SpotTask => {
-    if (i % 2 === 0) {
-      return {
-        kind: 'whichMore',
-        item,
-        options: shuffle(
-          [
-            { text: plainPhrase(item), tellsMore: false },
-            { text: expandedPhrase(item), tellsMore: true },
-          ],
-          rng,
-        ),
-      };
-    }
+/** One Spot it task for a picture. The level decides which kind. */
+export function buildSpotTask(item: NounPhraseItem, kind: 'whichMore' | 'find', rng: Rng = Math.random): SpotTask {
+  if (kind === 'whichMore') {
     return {
-      kind: 'find',
+      kind,
       item,
-      words: [
-        { text: item.determiner, wordClass: 'determiner' },
-        ...item.phrase.map((text) => ({ text, wordClass: 'adjective' as const })),
-        { text: item.noun, wordClass: 'noun' },
-      ],
+      options: shuffle(
+        [
+          { text: plainPhrase(item), tellsMore: false },
+          { text: expandedPhrase(item), tellsMore: true },
+        ],
+        rng,
+      ),
     };
-  });
+  }
+  return {
+    kind,
+    item,
+    words: [
+      { text: item.determiner, wordClass: 'determiner' },
+      ...item.phrase.map((text) => ({ text, wordClass: 'adjective' as const })),
+      { text: item.noun, wordClass: 'noun' },
+    ],
+  };
+}
+
+/** The pictures for one round: different pictures, in a random order. */
+export function pickRound(items: readonly NounPhraseItem[], size: number, rng: Rng = Math.random): NounPhraseItem[] {
+  return shuffle(items, rng).slice(0, Math.min(size, items.length));
 }
 
 export function allFound(task: FindTask, found: ReadonlySet<number>): boolean {
@@ -89,13 +91,27 @@ export function allFound(task: FindTask, found: ReadonlySet<number>): boolean {
 export const ADJECTIVE_SLOTS = ['adj1', 'adj2'] as const;
 export type SlotId = (typeof ADJECTIVE_SLOTS)[number];
 
-/** Bank tiles: up to 3 fitting words, topped up to 5 with non-fitting words (at least 2), shuffled. */
-export function bankTilesFor(item: NounPhraseItem, rng: Rng = Math.random): string[] {
-  const fits = item.fits.slice(0, 3);
-  const notFits = item.notFits.slice(0, Math.max(2, 5 - fits.length));
-  return shuffle([...fits, ...notFits], rng);
+/** The spaces in the phrase at a level: one or two. */
+export function slotIdsFor(count: number): SlotId[] {
+  return ADJECTIVE_SLOTS.slice(0, count);
 }
 
-export function isPhraseComplete(slots: Record<string, string | null>): boolean {
-  return ADJECTIVE_SLOTS.every((id) => slots[id] != null);
+/**
+ * Bank tiles for a Build it level, shuffled. The item's own phrase words come first, so they are always in the bank.
+ * `bank.fits` of the fitting words, then non-fitting words from the level's list up to `bank.tiles`
+ * (at least 2, or the whole list when `tiles` is null).
+ */
+export function bankTilesFor(item: NounPhraseItem, bank: BankSpec, rng: Rng = Math.random): string[] {
+  const ordered = [...item.phrase, ...item.fits.filter((w) => !item.phrase.includes(w))];
+  const fits = bank.fits == null ? ordered : ordered.slice(0, bank.fits);
+  const pool = item[bank.distractors];
+  const count = bank.tiles == null ? pool.length : Math.max(2, bank.tiles - fits.length);
+  return shuffle([...fits, ...pool.slice(0, count)], rng);
+}
+
+export function isPhraseComplete(
+  slots: Record<string, string | null>,
+  ids: readonly string[] = ADJECTIVE_SLOTS,
+): boolean {
+  return ids.every((id) => slots[id] != null);
 }
