@@ -17,6 +17,7 @@
     "altBase": "Pip, a small white owl wearing"
   },
   "coin": { "one": "snowflake", "many": "snowflakes" },
+  "confetti": ["#D9372B", "#2F9E5B", "#F2C94C", "#56CCF2", "#F4F7FC"],
   "lines": {
     "welcome": "Hello! I'm Pip. Shall we play with describing words?",
     "chooseStart": "Would you like to spot describing words, or build with them?",

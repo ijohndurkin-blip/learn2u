@@ -89,7 +89,7 @@ async function run(browser, cfg) {
   await shot('0-start');
 
   // ---- Spot it ----
-  await tap(page.getByRole('button', { name: 'Spot it' }));
+  await tap(page.locator('main').getByRole('button', { name: 'Spot it' }));
   for (let i = 0; i < 4; i++) {
     await page.waitForSelector('.choices, .task .phrase-row');
     if (await page.locator('.choices').count()) {
@@ -118,7 +118,7 @@ async function run(browser, cfg) {
   await shot('2-spot-celebrate');
 
   // ---- Build it ----
-  await tap(page.getByRole('button', { name: /^Build it/ }));
+  await tap(page.locator('main').getByRole('button', { name: /^Build it/ }));
   for (let i = 0; i < 4; i++) {
     await page.waitForSelector('.word-bank');
     const label = await page.locator('.task .phrase-row .tile.is-fixed').last().getAttribute('aria-label');

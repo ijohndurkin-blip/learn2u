@@ -9,7 +9,10 @@ export type IconName =
   | 'arrow'
   | 'tick'
   | 'dance'
-  | 'hand';
+  | 'hand'
+  | 'snowflake'
+  | 'gear'
+  | 'hanger';
 
 /** Small inline icons, so nothing is fetched from elsewhere and emoji never vary by device. */
 export function Icon({ name, size = '1em' }: { name: IconName; size?: string }) {
@@ -72,6 +75,40 @@ export function Icon({ name, size = '1em' }: { name: IconName; size?: string }) 
         <svg {...common}>
           <circle cx="12" cy="5" r="2.5" fill="currentColor" />
           <path d="M12 8v6l-4 6M12 14l4 6M6 9l6 2 6-4" stroke="currentColor" strokeWidth="2.2" fill="none" strokeLinecap="round" />
+        </svg>
+      );
+    case 'snowflake':
+      return (
+        <svg {...common}>
+          <g stroke="currentColor" strokeWidth="2" strokeLinecap="round" fill="none">
+            <path d="M12 2.5v19M3.8 7.25l16.4 9.5M3.8 16.75l16.4-9.5" />
+            <path d="M9.5 4l2.5 2.5L14.5 4M9.5 20l2.5-2.5 2.5 2.5" />
+            <path d="M4.2 10.4l3.4-.9-.9-3.4M19.8 13.6l-3.4.9.9 3.4" />
+            <path d="M4.2 13.6l3.4.9-.9 3.4M19.8 10.4l-3.4-.9.9-3.4" />
+          </g>
+        </svg>
+      );
+    case 'gear':
+      return (
+        <svg {...common}>
+          <path
+            d="M10.3 2h3.4l.5 2.6 1.9.8 2.2-1.5 2.4 2.4-1.5 2.2.8 1.9 2.6.5v3.4l-2.6.5-.8 1.9 1.5 2.2-2.4 2.4-2.2-1.5-1.9.8-.5 2.6h-3.4l-.5-2.6-1.9-.8-2.2 1.5-2.4-2.4 1.5-2.2-.8-1.9L2 13.7v-3.4l2.6-.5.8-1.9-1.5-2.2 2.4-2.4 2.2 1.5 1.9-.8z"
+            fill="currentColor"
+          />
+          <circle cx="12" cy="12" r="3.4" fill="var(--icon-hole, #fff)" />
+        </svg>
+      );
+    case 'hanger':
+      return (
+        <svg {...common}>
+          <path
+            d="M12 8.5V7.6a2.3 2.3 0 10-2.3-2.3M12 8.5l9 6.4a1.6 1.6 0 01-.9 2.9H3.9a1.6 1.6 0 01-.9-2.9z"
+            stroke="currentColor"
+            strokeWidth="2"
+            fill="none"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
         </svg>
       );
     case 'hand':

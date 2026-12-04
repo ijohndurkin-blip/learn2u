@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Activity, Content } from '../../data/types';
 import { chime, speak } from '../../audio/speak';
+import { playSfx } from '../../audio/sfx';
 import { Mascot } from '../../components/Mascot';
 import { Picture } from '../../components/Picture';
 import { Slot } from '../../components/Slot';
@@ -15,12 +16,14 @@ interface BuildItProps {
   content: Content;
   activity: Activity;
   onProgress: (done: number, total: number) => void;
+  /** Called once when an item is finished, with where the reward should fly from. */
+  onItemComplete?: (from: Element | null) => void;
   onDone: () => void;
 }
 
 /** Build it: drag (or tap) describing words into the phrase to match the picture. */
-export function BuildIt({ content, activity, onProgress, onDone }: BuildItProps) {
-  const { theme, wordClasses, assets } = content;
+export function BuildIt({ content, activity, onProgress, onItemComplete, onDone }: BuildItProps) {
+  const { theme, wordClasses, svgs } = content;
   const allItems = content.wordbanks[activity.wordbank].items;
   const round = useMemo(() => shuffle(allItems).slice(0, activity.roundSize), [allItems, activity.roundSize]);
   const [index, setIndex] = useState(0);
@@ -29,12 +32,16 @@ export function BuildIt({ content, activity, onProgress, onDone }: BuildItProps)
   const placement = useTilePlacement(ADJECTIVE_SLOTS);
   const [line, setLine] = useState('');
   const [nudge, setNudge] = useState<{ tile: string; key: number } | null>(null);
+  const [cheer, setCheer] = useState(0);
+  const [react, setReact] = useState(0);
+  const phraseRef = useRef<HTMLDivElement>(null);
   const complete = isPhraseComplete(placement.state.slots);
   const vars = { noun: item.noun };
 
   useEffect(() => {
     placement.reset();
     setNudge(null);
+    setReact(0);
     const prompt = fillLine(theme.lines.buildPrompt, vars);
     setLine(prompt);
     speak(prompt);
@@ -56,11 +63,16 @@ export function BuildIt({ content, activity, onProgress, onDone }: BuildItProps)
     for (const id of ADJECTIVE_SLOTS) if (slots[id] === tile) slots[id] = null;
     slots[slot] = tile;
     chime();
+    playSfx('place');
+    setCheer((c) => c + 1);
     if (isPhraseComplete(slots)) {
       const phrase = expandedPhrase(item, ADJECTIVE_SLOTS.map((id) => slots[id]!));
       const said = `${theme.lines.praise[index % theme.lines.praise.length]} ${capitalise(phrase)}.`;
       setLine(said);
       speak(said);
+      playSfx('cheer');
+      setReact((r) => r + 1);
+      onItemComplete?.(phraseRef.current);
     } else {
       setLine(tile);
       speak(tile);
@@ -106,11 +118,11 @@ export function BuildIt({ content, activity, onProgress, onDone }: BuildItProps)
 
   return (
     <div className="stage">
-      <Picture src={assets[item.picture]} alt={item.alt} />
+      <Picture svg={svgs[item.picture]} alt={item.alt} reaction={item.reaction} reactKey={react} />
       <div className="task">
-        <Mascot image={assets[theme.mascot.image]} alt={theme.mascot.alt} line={line} icon={<Icon name="blocks" />} />
+        <Mascot line={line} icon={<Icon name="blocks" />} cheerKey={cheer} />
 
-        <div className="phrase-row" role="group" aria-label="Noun phrase">
+        <div className="phrase-row" role="group" aria-label="Noun phrase" ref={phraseRef}>
           <Tile text={item.determiner} wordClass="determiner" styles={wordClasses} fixed />
           {ADJECTIVE_SLOTS.map((id) => (
             <Slot

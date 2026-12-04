@@ -127,7 +127,8 @@ main {
     grid-template-columns: 1fr;
     align-content: start;
   }
-  .picture img {
+  .picture img,
+  .picture__art svg {
     max-height: 34vh;
   }
 }
@@ -138,7 +139,8 @@ main {
   place-items: center;
 }
 
-.picture img {
+.picture img,
+.picture__art svg {
   width: 100%;
   max-height: 68vh;
   object-fit: contain;
@@ -434,21 +436,7 @@ main {
   color: #fff;
 }
 
-/* The mascot's silly dance. Smooth movement only: nothing flashes. */
-.mascot__img.is-dancing {
-  animation: silly-dance 1.6s ease-in-out 3;
-  transform-origin: 50% 90%;
-}
-
-@keyframes silly-dance {
-  0%, 100% { transform: translateY(0) rotate(0) scaleX(1); }
-  15% { transform: translateY(-14%) rotate(-12deg); }
-  30% { transform: translateY(0) rotate(0) scaleX(-1); }
-  45% { transform: translateY(-14%) rotate(12deg) scaleX(-1); }
-  60% { transform: translateY(0) rotate(0) scaleX(1); }
-  75% { transform: translateY(-6%) scale(1.08, 0.92); }
-  90% { transform: translateY(0) rotate(-6deg); }
-}
+/* The mascot's silly dance lives with Pip's other movement in motion.css. */
 
 @media (prefers-reduced-motion: reduce) {
   *,

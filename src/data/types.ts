@@ -90,6 +90,8 @@ export interface Theme {
   colours: Record<'sky' | 'skyLight' | 'snow' | 'panel' | 'ink' | 'accent', string>;
   mascot: { name: string; image: string; alt: string; altBase: string };
   coin: { one: string; many: string };
+  /** Colours for the end-of-round confetti. */
+  confetti: string[];
   lines: ThemeLines;
 }
 

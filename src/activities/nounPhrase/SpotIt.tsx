@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Activity, Content } from '../../data/types';
 import { chime, speak } from '../../audio/speak';
+import { playSfx } from '../../audio/sfx';
 import { Mascot } from '../../components/Mascot';
 import { Picture } from '../../components/Picture';
 import { Tile } from '../../components/Tile';
@@ -11,12 +12,14 @@ interface SpotItProps {
   content: Content;
   activity: Activity;
   onProgress: (done: number, total: number) => void;
+  /** Called once when an item is finished, with where the reward should fly from. */
+  onItemComplete?: (from: Element | null) => void;
   onDone: () => void;
 }
 
 /** Spot it: recognise expanded noun phrases and the describing words inside them. */
-export function SpotIt({ content, activity, onProgress, onDone }: SpotItProps) {
-  const { theme, wordClasses, assets } = content;
+export function SpotIt({ content, activity, onProgress, onItemComplete, onDone }: SpotItProps) {
+  const { theme, wordClasses, svgs } = content;
   const items = content.wordbanks[activity.wordbank].items;
   const round = useMemo(() => buildSpotRound(items, activity.roundSize), [items, activity.roundSize]);
   const [index, setIndex] = useState(0);
@@ -24,6 +27,9 @@ export function SpotIt({ content, activity, onProgress, onDone }: SpotItProps) {
   const [chosen, setChosen] = useState<number | null>(null);
   const [line, setLine] = useState('');
   const [complete, setComplete] = useState(false);
+  const [cheer, setCheer] = useState(0);
+  const [react, setReact] = useState(0);
+  const answerRef = useRef<HTMLDivElement>(null);
 
   const task: SpotTask = round[index];
   const vars = { noun: task.item.noun };
@@ -33,6 +39,7 @@ export function SpotIt({ content, activity, onProgress, onDone }: SpotItProps) {
     setFound(new Set());
     setChosen(null);
     setComplete(false);
+    setReact(0);
     setLine(prompt);
     speak(prompt);
     onProgress(index, round.length);
@@ -49,7 +56,11 @@ export function SpotIt({ content, activity, onProgress, onDone }: SpotItProps) {
     setComplete(true);
     setLine(said);
     chime();
+    playSfx('cheer');
+    setCheer((c) => c + 1);
+    setReact((r) => r + 1);
     speak(said);
+    onItemComplete?.(answerRef.current);
   }
 
   function wonder(hint: string) {
@@ -67,12 +78,12 @@ export function SpotIt({ content, activity, onProgress, onDone }: SpotItProps) {
 
   return (
     <div className="stage">
-      <Picture src={assets[task.item.picture]} alt={task.item.alt} />
+      <Picture svg={svgs[task.item.picture]} alt={task.item.alt} reaction={task.item.reaction} reactKey={react} />
       <div className="task">
-        <Mascot image={assets[theme.mascot.image]} alt={theme.mascot.alt} line={line} icon={<Icon name="magnifier" />} />
+        <Mascot line={line} icon={<Icon name="magnifier" />} cheerKey={cheer} />
 
         {task.kind === 'whichMore' ? (
-          <div className="choices" role="group" aria-label="Which tells us more?">
+          <div className="choices" role="group" aria-label="Which tells us more?" ref={answerRef}>
             {task.options.map((o, i) => (
               <button
                 key={o.text}
@@ -94,7 +105,7 @@ export function SpotIt({ content, activity, onProgress, onDone }: SpotItProps) {
             ))}
           </div>
         ) : (
-          <div className="phrase-row" role="group" aria-label="Find the describing words">
+          <div className="phrase-row" role="group" aria-label="Find the describing words" ref={answerRef}>
             {task.words.map((w, i) => {
               const isFound = found.has(i);
               return (
@@ -115,6 +126,7 @@ export function SpotIt({ content, activity, onProgress, onDone }: SpotItProps) {
                     if (allFound(task, nextFound)) succeed(task.words.map((x) => x.text).join(' '));
                     else {
                       chime();
+                      setCheer((c) => c + 1);
                       speak(w.text);
                     }
                   }}
