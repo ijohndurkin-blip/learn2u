@@ -61,6 +61,17 @@ Built to be used in classrooms, with a teacher view of each child's progress.
 - A wrong answer leads to a gentle redirect or hint and another try, repeated until the child gets it right.
 - No winners or losers. No leaderboards. Never compare one pupil with another.
 
+### Hint ladder
+Each wrong try on an item moves up one step, and the child always finishes the item themselves:
+1. A wondering hint ("I wonder what colour the fox's fur is…").
+2. A more specific hint, and a gentle, static highlight on the relevant part of the picture.
+3. Easier: wrong options fade, and Pip says what faded ("one" or "some"; "choice" in Spot it, "word" in Build it).
+4. "Shall we do it together?": the right one glows ("the glowing one") and the child taps it.
+
+- Faded options stay in place and stay tappable. Nothing is removed.
+- The reward is the same at every step: finishing an item earns the same snowflakes whether or not hints were needed.
+- The highest step reached on each item is recorded (in memory only, for now) as a signal for the adaptive engine.
+
 ### Short and snappy
 - Each activity takes 1–3 minutes. Keep rounds small (around 3–5 items).
 - One activity per screen ("widget style"), with large touch targets.
@@ -81,25 +92,50 @@ Built to be used in classrooms, with a teacher view of each child's progress.
 
 ### PDA-aware
 - Use invitational language, not commands ("Want to try this one?" rather than "Do this now").
+- **Every child-facing line is an invitation or a wondering, never a command.** That covers theme lines, activity prompts, hints, picture descriptions and accessible names. The content validator (`src/data/validate.ts`) rejects any sentence that starts with a command verb (look, tap, find, choose, pick, put, drag, try, press, click, collect) and any fail or "wrong" wording. Content that fails validation stops the dev server and fails the tests (in production it logs a warning).
+- **Say "describing words" to children. "Noun phrase" is for teacher-facing text only** (objectives, teacher panel, reports). The same applies to other terms: give each concept one child-friendly name and use it everywhere a child can see or hear it.
 - Give choices: which activity next, which character, which order.
 - No countdown timers and no time pressure.
 
 ### Autism-aware
 - Keep the structure predictable: show a visual "what's next" strip and keep the layout consistent.
-- No sudden loud sounds. Sound can be muted. No flashing effects.
+- No sudden loud sounds. Sound can be muted. No flashing effects. Nothing repeats faster than once a second.
+
+### Calm mode
+For children who find movement or noise hard. It switches on when the teacher turns it on (teacher panel, saved on the device) or when the device asks for reduced motion. It changes:
+- Falling snow stops and the nearer snow layer is hidden.
+- Pip and the pictured animals stop idle movement; a cheer becomes a small tilt and the dance becomes a gentle wiggle.
+- No confetti, and snowflake coins do not fly to the counter. The round tally shows its total straight away.
+- Glows and highlights are still, not pulsing.
+- Sound effects play at half volume and only the snowflake sound plays. Speech is unchanged.
+- Snowflakes are earned exactly as before.
 
 ### ADHD-aware
 - Give instant feedback, use small chunks and reward often.
 
 ### Rewards
-- Pupils earn coins and spend them on character costumes (skins) or new worlds.
-- Coins are never purchasable with real money. No ads.
-- On completion, the character does a silly dance.
-- Avoid streaks, loss-aversion mechanics and "come back or lose it" nudges.
+- Coins are **snowflakes** in the Christmas theme (the coin name comes from the theme). Pupils earn them and spend them on Pip's wardrobe (costumes), or later on new worlds.
+- **A fixed number per finished item** (`coinsPerItem` in `data/config.json`), the same whatever the hints or tries. Nothing random.
+- Wardrobe prices are fixed whole numbers. Pip always asks before a purchase ("Would you like the green scarf for 6 snowflakes?"). Bought outfits are kept for good. One free neck item (the red scarf) is the default.
+- Snowflakes only go down when the child chooses to buy. No streaks, no leaderboards, no loss or "come back or lose it" mechanics, no expiry, no random rewards, no comparison between pupils.
+- Never purchasable with real money. No ads.
+- Snowflakes and outfits are stored on the device only (localStorage). Only the teacher can reset them, and reset needs a second confirmation.
+- On completion of a round, Pip does a silly dance.
 
 ### Character
 - Use a recurring mascot character, comparable to how Class Dojo uses Dojo Island characters.
-- The character speaks in Standard English.
+- The mascot is **Pip, a small white owl** with a red scarf. The name and design are placeholders until agreed.
+- The character speaks in Standard English, in invitations and wonderings.
+- **SVG part-naming contract.** All art is inline SVG so CSS can animate its parts. The validator checks these names:
+  - Mascot: elements with classes `pip-body`, `pip-wing-l`, `pip-wing-r`, `pip-eyes`, `pip-lids`, `pip-scarf` and `pip-feet` (all required). `pip-outline`, `pip-scarf-tail` and `pip-scarf-wrap` are used by the styles.
+  - Pictures for activities: the animal or object sits in a group with class `critter`, and each part a hint can highlight has a `data-hint="name"` marker, which the item's `hints.focus` refers to.
+  - Outfits (head and face items) are drawn in the mascot's viewBox (`0 0 200 220`). Scarves only change `--pip-scarf`.
+  - All art is original. Ids are scoped by file name when inlined.
+
+## Open questions for the teacher
+
+- **Shared or individual devices?** This decides whether we need the "Who's playing?" picker and per-child rewards, or whether one device is one child.
+- **The class's own names and colours for word types** (describing word, naming word, and so on). The current ones are placeholders in `data/concepts.json`.
 
 ## Curriculum
 
@@ -146,10 +182,21 @@ Built to be used in classrooms, with a teacher view of each child's progress.
   - break requests
 - **v1 adaptation is rules-based and explainable.** The teacher dashboard shows what the engine changed for each child and why. No black-box decisions about children.
 
+### Adaptive engine plan (not built yet)
+- Each child has a **level per concept** (not one level overall).
+- **Step down** a level after hints were needed on two items. **Step up** after three items right first time.
+- A concept is **secure** when the child got most of their recent tries right first time, across two or more days.
+- **Items finished at hint step 4 never count towards secure.** Hints help the child finish, but they are not evidence of retention.
+- Spaced retrieval: concepts that are not secure come back in short bursts in later sessions.
+- Needs a **"Who's playing?" picker** (teacher-assigned code or nickname, no real names) so progress belongs to a child. Today there is no pupil identity: rewards are per device.
+- The teacher sees what changed and why, in plain words.
+
 ## Teacher view
 
 - Progress per child, per objective: attempts, mastery and the adaptations applied.
 - Exportable as evidence for planning and inspection.
+- **Teacher gate** (the gear in the top bar), kept out of pupils' way: press and hold for 3 seconds, then answer a times-table question from the 6, 7, 8 and 9 times tables (pupils may know the 2, 5 and 10 times tables).
+- Inside: calm mode, and reset of snowflakes and outfits on this device. **Reset needs a second confirmation** ("Reset" or "Keep them").
 
 ## Data protection (hard constraints)
 
@@ -177,6 +224,7 @@ Built to be used in classrooms, with a teacher view of each child's progress.
 - Make minimal change-sets only. No refactoring of unrelated code, no scope creep.
 - In Claude Code, edit and commit files directly. Do not paste file contents into chat.
 - The ground truth is a real browser check, not tool fetch results.
+- When a change introduces a new design rule or decision, update CLAUDE.md in the same pull request.
 - Build one game properly before starting another. Deferred until after the pilot:
   - augmented reality
   - extra subjects
