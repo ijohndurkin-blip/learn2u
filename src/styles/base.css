@@ -459,3 +459,65 @@ main {
   0%, 100% { rotate: 0deg; }
   50% { rotate: 3deg; }
 }
+
+/* ---- Text for screen readers only (for example "2 of 6 done" in the strip) ---- */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---- Which picture to start with: Pip's question and all the pictures fit on one screen ---- */
+.choose-picture {
+  display: grid;
+  gap: 1.2rem;
+  justify-items: center;
+  align-content: start;
+}
+
+.choose-picture .mascot {
+  background: var(--panel);
+  border-radius: 1.5rem;
+  padding: 0.8rem 1.2rem;
+}
+
+.picture-choices {
+  display: flex;
+  gap: 1.4rem;
+  justify-content: center;
+}
+
+.picture-choice {
+  width: min(29vw, 25rem);
+  padding: 0;
+  border: none;
+  background: none;
+  border-radius: 1.5rem;
+  transition: transform 150ms ease-out;
+}
+
+.picture-choice:active {
+  transform: scale(0.97);
+}
+
+.picture-choice__art svg {
+  width: 100%;
+  border-radius: 1.5rem;
+  border: 6px solid var(--snow);
+  box-shadow: 0 0.5rem 1.5rem rgba(0, 0, 0, 0.25);
+}
+
+@media (max-width: 820px), (orientation: portrait) {
+  .picture-choices {
+    gap: 0.8rem;
+  }
+  .picture-choice {
+    width: min(30vw, 16rem);
+  }
+}

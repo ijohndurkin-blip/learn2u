@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { Icon } from '../components/Icon';
 import { makeQuestion, type GateQuestion } from './question';
 import { TeacherPanel } from './TeacherPanel';
+import type { Content } from '../data/types';
 
 const HOLD_MS = 3000;
 
@@ -9,7 +10,7 @@ const HOLD_MS = 3000;
  * The way into teacher settings, kept out of pupils' way: hold the gear for 3 seconds,
  * then answer a times-table question from the 6 to 9 times tables.
  */
-export function TeacherGate() {
+export function TeacherGate({ content }: { content: Content }) {
   const [holding, setHolding] = useState(false);
   const [stage, setStage] = useState<'closed' | 'question' | 'panel'>('closed');
   const timer = useRef<number | undefined>(undefined);
@@ -63,7 +64,7 @@ export function TeacherGate() {
         <Icon name="gear" size="1.3em" />
       </button>
       {stage === 'question' && <GateQuestionDialog onPass={() => setStage('panel')} onCancel={() => setStage('closed')} />}
-      {stage === 'panel' && <TeacherPanel onClose={() => setStage('closed')} />}
+      {stage === 'panel' && <TeacherPanel content={content} onClose={() => setStage('closed')} />}
     </>
   );
 }

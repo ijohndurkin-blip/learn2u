@@ -1,73 +1,52 @@
 import { Icon, type IconName } from './Icon';
 
-export type StripStep = 'spot' | 'build' | 'dance';
-export type ActivityStep = Exclude<StripStep, 'dance'>;
+export type ActivityStep = 'spot' | 'build';
+export type StripCurrent = 'activity' | 'dance';
 
-const STEPS: { id: StripStep; label: string; icon: IconName }[] = [
-  { id: 'spot', label: 'Spot it', icon: 'magnifier' },
-  { id: 'build', label: 'Build it', icon: 'blocks' },
-  { id: 'dance', label: 'Dance', icon: 'flag' },
-];
+const ACTIVITIES: Record<ActivityStep, { label: string; icon: IconName }> = {
+  spot: { label: 'Spot it', icon: 'magnifier' },
+  build: { label: 'Build it', icon: 'blocks' },
+};
 
 interface NextStripProps {
-  current: StripStep | null;
+  /** The type of activity the next item is (the game picks it; the child does not choose it). */
+  activity: ActivityStep;
+  /** Which part of the strip we are at. Null before a round starts. */
+  current: StripCurrent | null;
   /** Items in the current round, and how many are finished. */
   progress?: { done: number; total: number };
-  /** The child can tap an activity to choose it. */
-  onChoose?: (step: ActivityStep) => void;
 }
 
 /**
- * A predictable "what's next" strip, always in the same place. Activities in it can be tapped to choose them.
- * Dance is the end-of-round marker: a flag at the end of a dotted line, never a button.
+ * A predictable "what's next" strip, always in the same place: the type of activity, then a flag at the end.
+ * Nothing in it can be pressed. It never shows a level number, only what the child is doing now.
+ * Dance is the end-of-round marker: a flag at the end of a dotted line.
  */
-export function NextStrip({ current, progress, onChoose }: NextStripProps) {
+export function NextStrip({ activity, current, progress }: NextStripProps) {
+  const a = ACTIVITIES[activity];
+  const inRound = current === 'activity';
+  const showProgress = inRound && !!progress;
   return (
     <nav className="next-strip" aria-label="What's next">
       <ol>
-        {STEPS.map((s) => {
-          const isCurrent = s.id === current;
-          const isEnd = s.id === 'dance';
-          const showProgress = isCurrent && !!progress;
-          // The button's name is its label, plus how far through the round the child is on the current one.
-          const name = showProgress ? `${s.label}, ${progress.done} of ${progress.total} done` : s.label;
-          const inner = (
+        <li className={inRound ? 'is-current' : undefined} aria-current={inRound ? 'step' : undefined}>
+          <Icon name={a.icon} size="1.3em" />
+          <span>{a.label}</span>
+          {showProgress && (
             <>
-              <Icon name={s.icon} size="1.3em" />
-              <span>{s.label}</span>
-              {showProgress && (
-                <span className="dots" aria-hidden="true">
-                  {Array.from({ length: progress.total }, (_, i) => (
-                    <span key={i} className={i < progress.done ? 'dot is-done' : 'dot'} />
-                  ))}
-                </span>
-              )}
+              <span className="dots" aria-hidden="true">
+                {Array.from({ length: progress.total }, (_, i) => (
+                  <span key={i} className={i < progress.done ? 'dot is-done' : 'dot'} />
+                ))}
+              </span>
+              <span className="visually-hidden">{`, ${progress.done} of ${progress.total} done`}</span>
             </>
-          );
-          const choosable = !isEnd && onChoose;
-          return (
-            <li
-              key={s.id}
-              className={[isCurrent ? 'is-current' : '', choosable ? 'is-choice' : '', isEnd ? 'is-end' : ''].filter(Boolean).join(' ')}
-              aria-current={isCurrent ? 'step' : undefined}
-            >
-              {choosable ? (
-                <button
-                  type="button"
-                  className="next-strip__button"
-                  aria-label={name}
-                  onClick={() => {
-                    if (!isCurrent) onChoose(s.id as ActivityStep);
-                  }}
-                >
-                  {inner}
-                </button>
-              ) : (
-                inner
-              )}
-            </li>
-          );
-        })}
+          )}
+        </li>
+        <li className={[current === 'dance' ? 'is-current' : '', 'is-end'].filter(Boolean).join(' ')} aria-current={current === 'dance' ? 'step' : undefined}>
+          <Icon name="flag" size="1.3em" />
+          <span>Dance</span>
+        </li>
       </ol>
     </nav>
   );

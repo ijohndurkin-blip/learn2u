@@ -24,17 +24,27 @@ describe('accessible names', () => {
     expect(nameOf(buttons(filled)[0])).toBe('fluffy, describing word');
   });
 
-  it('names each strip button, with progress on the current one', () => {
-    const html = renderToStaticMarkup(<NextStrip current="spot" progress={{ done: 1, total: 4 }} onChoose={() => {}} />);
-    expect(buttons(html).map(nameOf)).toEqual(['Spot it, 1 of 4 done', 'Build it']);
+  it('shows the type of activity and progress in the strip, with nothing to press', () => {
+    const html = renderToStaticMarkup(<NextStrip activity="spot" current="activity" progress={{ done: 1, total: 6 }} />);
+    expect(buttons(html)).toHaveLength(0);
+    expect(html).toMatch(/Spot it/);
+    expect(html).toMatch(/1 of 6 done/);
+    expect(html).not.toMatch(/Build it/);
+    expect(renderToStaticMarkup(<NextStrip activity="build" current="activity" />)).toMatch(/Build it/);
+  });
+
+  it('never shows a level in the strip', () => {
+    for (const activity of ['spot', 'build'] as const) {
+      const text = renderToStaticMarkup(<NextStrip activity={activity} current="activity" progress={{ done: 2, total: 6 }} />).replace(/<[^>]*>/g, ' ');
+      expect(text).not.toMatch(/level|harder|easier|\bL\d\b/i);
+    }
   });
 
   it('shows Dance as an end marker with a flag, not a button', () => {
-    const html = renderToStaticMarkup(<NextStrip current="build" onChoose={() => {}} />);
-    expect(buttons(html)).toHaveLength(2);
+    const html = renderToStaticMarkup(<NextStrip activity="build" current="activity" />);
     expect(html).toMatch(/<li class="is-end">.*Dance/);
-    const celebrating = renderToStaticMarkup(<NextStrip current="dance" onChoose={() => {}} />);
+    const celebrating = renderToStaticMarkup(<NextStrip activity="build" current="dance" />);
     expect(celebrating).toMatch(/is-current is-end[^>]*aria-current="step"/);
-    expect(buttons(celebrating)).toHaveLength(2);
+    expect(buttons(celebrating)).toHaveLength(0);
   });
 });

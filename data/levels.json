@@ -1,0 +1,60 @@
+{
+  "_rules": "Levels for the describing-words concept (structure only: the words live in the theme's word bank). Teacher-facing text may say 'noun phrase'; nothing here is shown to children. A level number or name is never shown to a child. bank.fits = how many fitting words go in the bank (null = all, phrase words first); bank.distractors = which list of non-fitting words to use; bank.tiles = bank size to fill up to (null = use every word in that list). bankRange is the size every item's bank must have at that level.",
+  "concept": "noun-phrase",
+  "levels": [
+    {
+      "level": 1,
+      "activity": "np-spot",
+      "task": "whichMore",
+      "pictureHighlight": true,
+      "hintSet": "standard",
+      "teacherName": "Which tells us more? (2 choices)",
+      "teacherHelp": "Chooses between a plain noun phrase and an expanded one (for example 'the fox' and 'the fluffy orange fox')."
+    },
+    {
+      "level": 2,
+      "activity": "np-spot",
+      "task": "find",
+      "pictureHighlight": true,
+      "hintSet": "standard",
+      "teacherName": "Find the describing words",
+      "teacherHelp": "Taps the adjectives inside an expanded noun phrase."
+    },
+    {
+      "level": 3,
+      "activity": "np-build",
+      "task": "build",
+      "slots": 1,
+      "bank": { "fits": 2, "distractors": "notFits", "tiles": 4 },
+      "bankRange": [4, 4],
+      "pictureHighlight": true,
+      "hintSet": "standard",
+      "teacherName": "Build with one space",
+      "teacherHelp": "Builds a noun phrase with one adjective ('the [ ] fox'), from a bank of 4 words."
+    },
+    {
+      "level": 4,
+      "activity": "np-build",
+      "task": "build",
+      "slots": 2,
+      "bank": { "fits": 3, "distractors": "notFits", "tiles": 5 },
+      "bankRange": [5, 5],
+      "pictureHighlight": true,
+      "hintSet": "standard",
+      "teacherName": "Build with two spaces",
+      "teacherHelp": "Builds a noun phrase with two adjectives, from a bank of 5 words."
+    },
+    {
+      "level": 5,
+      "activity": "np-build",
+      "task": "build",
+      "slots": 2,
+      "bank": { "fits": null, "distractors": "notFitsHard", "tiles": null },
+      "bankRange": [6, 8],
+      "pictureHighlight": false,
+      "hintSet": "hard",
+      "teacherName": "Two spaces, closer choices, spoken hints only",
+      "teacherHelp": "Builds a noun phrase with two adjectives, from a bank of 6 to 8 words where every wrong word is the same kind of word as a right one. Hints are spoken only: the picture is not highlighted."
+    }
+  ]
+}

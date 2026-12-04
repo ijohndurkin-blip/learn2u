@@ -29,8 +29,55 @@ export interface Activity {
   title: string;
   concept: string;
   objectiveIds: string[];
-  roundSize: number;
   wordbank: string;
+}
+
+/** The three kinds of task a level can set. */
+export type TaskKind = 'whichMore' | 'find' | 'build';
+
+/** Which words go in the bank at a Build it level. */
+export interface BankSpec {
+  /** How many fitting words (phrase words first). null means all of them. */
+  fits: number | null;
+  /** Which list of non-fitting words to use. */
+  distractors: 'notFits' | 'notFitsHard';
+  /** Fill the bank up to this many tiles. null means use every word in the distractor list. */
+  tiles: number | null;
+}
+
+/** One level of the describing-words concept. Structure only: the words live in the word bank. */
+export interface LevelDef {
+  level: number;
+  /** The activity this level belongs to (np-spot or np-build). */
+  activity: string;
+  task: TaskKind;
+  /** Build levels only: how many spaces in the phrase. */
+  slots?: 1 | 2;
+  bank?: BankSpec;
+  /** Every item's bank must have a size in this range. */
+  bankRange?: [number, number];
+  /** False means hints are spoken only: the picture is never highlighted. */
+  pictureHighlight: boolean;
+  /** Which wondering lines the item supplies for hint steps 1 and 2. */
+  hintSet: 'standard' | 'hard';
+  /** Teacher-facing only. Never shown to a child. */
+  teacherName: string;
+  teacherHelp: string;
+}
+
+/** The numbers behind in-session adaptation. All from data/config.json. */
+export interface AdaptationConfig {
+  roundSize: number;
+  firstPictureChoices: number;
+  defaultStartLevel: number;
+  minLevel: number;
+  maxLevel: number;
+  upAfterInARow: number;
+  /** An item counts towards moving up only if it needed no more than this hint step. */
+  upMaxHintStep: number;
+  downAfterInARow: number;
+  /** An item counts towards moving down if it needed at least this hint step. */
+  downMinHintStep: number;
 }
 
 /** How far up the hint ladder a child has had to go on one item. 0 means no hint was needed. */
@@ -56,9 +103,13 @@ export interface NounPhraseItem {
   sizeComparison: boolean;
   fits: string[];
   notFits: string[];
+  /** Closer distractors for the hardest level: the same kind of word as a fitting one, each contradicted by the picture. */
+  notFitsHard: string[];
   phrase: string[];
   hint: string;
   hints: HintLadderText;
+  /** Spoken hints for the hardest level (steps 1 and 2). The picture is not highlighted, so they must work without it. */
+  hard: { hint: string; specific: string };
   /** How the pictured animal or object reacts when its phrase is complete. */
   reaction: Reaction;
   audio: string | null;
@@ -80,7 +131,11 @@ export interface ThemeLines {
   findPrompt: string;
   findHint: string;
   buildPrompt: string;
+  buildPromptOne: string;
   buildEmptySlot: string;
+  choosePicture: string;
+  play: string;
+  playAgain: string;
   /** Miss 3, said to match what faded: one thing, or more than one. "choice" in Spot it, "word" in Build it. */
   spotFadedOne: string;
   spotFadedSome: string;
@@ -145,6 +200,9 @@ export interface Content {
   concepts: Concept[];
   wordClasses: Record<WordClass, WordClassStyle>;
   activities: Activity[];
+  /** Levels of the describing-words concept, in order from 1. */
+  levels: LevelDef[];
+  adaptation: AdaptationConfig;
   theme: Theme;
   wordbanks: Record<string, WordBank>;
   /** Asset filename -> bundled URL, for the active theme. */

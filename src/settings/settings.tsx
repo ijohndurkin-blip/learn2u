@@ -1,25 +1,36 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import config from '../../data/config.json';
 
 /** Teacher settings, kept on this device only. */
 export interface Settings {
   /** Calm mode: less movement, no confetti, quieter and fewer sound effects. */
   calm: boolean;
+  /** The level the teacher wants describing words to start at (from data/levels.json). */
+  startLevel: number;
 }
 
 export const SETTINGS_KEY = 'learn2u.settings.v1';
 
+const { minLevel, maxLevel, defaultStartLevel } = config.adaptation;
+
+/** A saved start level is only used if it is a whole number inside the levels. */
+export function validStartLevel(n: unknown): number {
+  return Number.isInteger(n) && (n as number) >= minLevel && (n as number) <= maxLevel ? (n as number) : defaultStartLevel;
+}
+
 export function loadSettings(): Settings {
   try {
     const raw = JSON.parse(window.localStorage.getItem(SETTINGS_KEY) ?? 'null') as Partial<Settings> | null;
-    return { calm: raw?.calm === true };
+    return { calm: raw?.calm === true, startLevel: validStartLevel(raw?.startLevel) };
   } catch {
-    return { calm: false };
+    return { calm: false, startLevel: defaultStartLevel };
   }
 }
 
-function saveSettings(s: Settings): void {
+/** Saves some settings, keeping the others as they are stored. */
+export function saveSettings(patch: Partial<Settings>): void {
   try {
-    window.localStorage.setItem(SETTINGS_KEY, JSON.stringify(s));
+    window.localStorage.setItem(SETTINGS_KEY, JSON.stringify({ ...loadSettings(), ...patch }));
   } catch {
     // Not remembered, but still applied for this visit.
   }
@@ -63,9 +74,8 @@ export function CalmProvider({ children }: { children: ReactNode }) {
     teacherCalm: settings.calm,
     deviceReducedMotion,
     setTeacherCalm: (on) => {
-      const next = { ...settings, calm: on };
-      saveSettings(next);
-      setSettings(next);
+      saveSettings({ calm: on });
+      setSettings((prev) => ({ ...prev, calm: on }));
     },
   };
   return <CalmContext.Provider value={value}>{children}</CalmContext.Provider>;

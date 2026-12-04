@@ -3,11 +3,10 @@ import { loadContent } from './data/load';
 import type { Content } from './data/types';
 import { isMuted, setMuted, speak, unlockAudio } from './audio/speak';
 import { playSfx, setSfxCalm } from './audio/sfx';
-import { SpotIt } from './activities/nounPhrase/SpotIt';
-import { BuildIt } from './activities/nounPhrase/BuildIt';
+import { Round } from './activities/nounPhrase/Round';
 import { fillLine } from './activities/nounPhrase/check';
 import { Mascot } from './components/Mascot';
-import { NextStrip, type ActivityStep, type StripStep } from './components/NextStrip';
+import { NextStrip, type ActivityStep } from './components/NextStrip';
 import { Icon } from './components/Icon';
 import { Snowfall } from './components/Snowfall';
 import { CoinCounter } from './components/CoinCounter';
@@ -18,18 +17,21 @@ import { Wardrobe } from './wardrobe/Wardrobe';
 import { TeacherGate } from './teacher/TeacherGate';
 import { CalmProvider, useCalm } from './settings/settings';
 import { RewardsProvider, useRewards } from './rewards/RewardsContext';
+import { AdaptiveProvider, useAdaptive } from './adaptive/AdaptiveContext';
 
 type Screen =
   | { name: 'start' }
-  | { name: 'spot' | 'build'; run: number }
-  | { name: 'celebrate'; after: 'spot' | 'build'; coins: number };
+  | { name: 'round'; run: number }
+  | { name: 'celebrate'; after: ActivityStep; coins: number };
 
 export function App() {
   const content = useMemo(() => loadContent(), []);
   return (
     <CalmProvider>
       <RewardsProvider content={content}>
-        <Game content={content} />
+        <AdaptiveProvider content={content}>
+          <Game content={content} />
+        </AdaptiveProvider>
       </RewardsProvider>
     </CalmProvider>
   );
@@ -37,13 +39,14 @@ export function App() {
 
 function Game({ content }: { content: Content }) {
   const { theme, activities } = content;
-  const spotActivity = activities.find((a) => a.step === 'spot')!;
-  const buildActivity = activities.find((a) => a.step === 'build')!;
   const { calm } = useCalm();
   const rewards = useRewards();
+  const adaptive = useAdaptive();
 
   const [screen, setScreen] = useState<Screen>({ name: 'start' });
   const [progress, setProgress] = useState<{ done: number; total: number } | undefined>();
+  // The type of activity on screen. The game picks it from the level; the child only sees the type, never the level.
+  const [step, setStep] = useState<ActivityStep>(() => activityStep(adaptive.level));
   const [muted, setMutedState] = useState(isMuted());
   const [runs, setRuns] = useState(0);
   const [roundCoins, setRoundCoins] = useState(0);
@@ -57,13 +60,19 @@ function Game({ content }: { content: Content }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  function go(step: ActivityStep) {
+  function activityStep(level: number): ActivityStep {
+    return activities.find((a) => a.id === adaptive.levelDef(level).activity)!.step;
+  }
+
+  /** Starts a round. A move up that was earned in the last round starts now. */
+  function play() {
     unlockAudio();
     setWardrobeOpen(false);
+    adaptive.beginRound();
     setRuns((r) => r + 1);
     setProgress(undefined);
     setRoundCoins(0);
-    setScreen({ name: step, run: runs + 1 });
+    setScreen({ name: 'round', run: runs + 1 });
   }
 
   function itemComplete(from: Element | null) {
@@ -75,11 +84,11 @@ function Game({ content }: { content: Content }) {
     return fillLine(theme.lines.roundCoins, { coins: String(coins), coinName: coins === 1 ? theme.coin.one : theme.coin.many });
   }
 
-  function celebrateLine(after: 'spot' | 'build', coins: number): string {
+  function celebrateLine(after: ActivityStep, coins: number): string {
     return `${after === 'build' ? theme.lines.celebrateBuild : theme.lines.celebrateSpot} ${coinsLine(coins)} ${theme.lines.chooseNext}`;
   }
 
-  function celebrate(after: 'spot' | 'build') {
+  function celebrate(after: ActivityStep) {
     setScreen({ name: 'celebrate', after, coins: roundCoins });
     playSfx('fanfare');
     speak(celebrateLine(after, roundCoins));
@@ -90,8 +99,9 @@ function Game({ content }: { content: Content }) {
     setWardrobeOpen(true);
   }
 
-  const strip: StripStep | null =
-    screen.name === 'start' ? null : screen.name === 'celebrate' ? 'dance' : screen.name;
+  const stripCurrent = screen.name === 'start' ? null : screen.name === 'celebrate' ? 'dance' : 'activity';
+  // Before and between rounds the strip shows the type of the next item.
+  const stripStep = screen.name === 'round' || screen.name === 'celebrate' ? step : activityStep(adaptive.level);
 
   const style = {
     '--sky': theme.colours.sky,
@@ -113,11 +123,7 @@ function Game({ content }: { content: Content }) {
     <div className={`app${calm ? ' is-calm' : ''}`} style={style}>
       <Snowfall />
       <header className="topbar">
-        <NextStrip
-          current={strip}
-          progress={screen.name === 'spot' || screen.name === 'build' ? progress : undefined}
-          onChoose={go}
-        />
+        <NextStrip activity={stripStep} current={stripCurrent} progress={screen.name === 'round' ? progress : undefined} />
         <CoinCounter coinName={theme.coin} onOpen={openWardrobe} />
         <button
           type="button"
@@ -131,7 +137,7 @@ function Game({ content }: { content: Content }) {
         >
           <Icon name={muted ? 'speakerOff' : 'speaker'} size="1.6em" />
         </button>
-        <TeacherGate />
+        <TeacherGate content={content} />
       </header>
 
       <main>
@@ -143,38 +149,25 @@ function Game({ content }: { content: Content }) {
             <div className="centre">
               <Mascot big line={`${theme.lines.welcome} ${theme.lines.chooseStart}`} />
               <div className="big-choices">
-                <button type="button" className="big-choice is-suggested" onClick={() => go('spot')}>
-                  <Icon name="magnifier" size="1.6em" />
-                  <span>{spotActivity.title}</span>
-                </button>
-                <button type="button" className="big-choice" onClick={() => go('build')}>
+                <button type="button" className="big-choice is-suggested" onClick={play}>
                   <Icon name="blocks" size="1.6em" />
-                  <span>{buildActivity.title}</span>
+                  <span>{theme.lines.play}</span>
                 </button>
                 {wardrobeChoice}
               </div>
             </div>
           )}
 
-          {screen.name === 'spot' && (
-            <SpotIt
+          {screen.name === 'round' && (
+            <Round
               key={screen.run}
               content={content}
-              activity={spotActivity}
-              onProgress={(done, total) => setProgress({ done, total })}
+              onProgress={(done, total, nextStep) => {
+                setProgress({ done, total });
+                setStep(nextStep);
+              }}
               onItemComplete={itemComplete}
-              onDone={() => celebrate('spot')}
-            />
-          )}
-
-          {screen.name === 'build' && (
-            <BuildIt
-              key={screen.run}
-              content={content}
-              activity={buildActivity}
-              onProgress={(done, total) => setProgress({ done, total })}
-              onItemComplete={itemComplete}
-              onDone={() => celebrate('build')}
+              onDone={celebrate}
             />
           )}
 
@@ -184,29 +177,10 @@ function Game({ content }: { content: Content }) {
               <Mascot big dancing line={celebrateLine(screen.after, screen.coins)} />
               {screen.coins > 0 && <RoundTally coins={screen.coins} coinName={theme.coin} calm={calm} />}
               <div className="big-choices">
-                {screen.after === 'spot' ? (
-                  <>
-                    <button type="button" className="big-choice is-suggested" onClick={() => go('build')}>
-                      <Icon name="blocks" size="1.6em" />
-                      <span>{buildActivity.title}</span>
-                    </button>
-                    <button type="button" className="big-choice" onClick={() => go('spot')}>
-                      <Icon name="magnifier" size="1.6em" />
-                      <span>{spotActivity.title} again</span>
-                    </button>
-                  </>
-                ) : (
-                  <>
-                    <button type="button" className="big-choice is-suggested" onClick={() => go('build')}>
-                      <Icon name="blocks" size="1.6em" />
-                      <span>{buildActivity.title} again</span>
-                    </button>
-                    <button type="button" className="big-choice" onClick={() => go('spot')}>
-                      <Icon name="magnifier" size="1.6em" />
-                      <span>{spotActivity.title}</span>
-                    </button>
-                  </>
-                )}
+                <button type="button" className="big-choice is-suggested" onClick={play}>
+                  <Icon name="blocks" size="1.6em" />
+                  <span>{theme.lines.playAgain}</span>
+                </button>
                 {wardrobeChoice}
               </div>
             </div>

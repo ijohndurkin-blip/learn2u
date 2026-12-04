@@ -43,6 +43,7 @@ Built to be used in classrooms, with a teacher view of each child's progress.
   4. **Diary sentence:** combine all three into a first-person, past-tense diary sentence about a feeling or action.
 
   Do each stage as a "spot it" (recognise) step first, then a "build it" (use) step.
+- **Stage 2a (built): five levels for the describing-words stage, with in-session adaptation.** See "Levels and in-session adaptation" under Adaptive learning. The diary sentence (level 6) and the other stages are not built yet.
 - **Curriculum note:** "simile" is not a named Year 2 objective in the national curriculum grammar appendix. Tag simile activities to the relevant composition and vocabulary objectives, and verify the mapping against the source before tagging.
 - Remaining pilot priorities, after the first game:
   1. sentence demarcation
@@ -70,10 +71,11 @@ Each wrong try on an item moves up one step, and the child always finishes the i
 
 - Faded options stay in place and stay tappable. Nothing is removed.
 - The reward is the same at every step: finishing an item earns the same snowflakes whether or not hints were needed.
-- The highest step reached on each item is recorded (in memory only, for now) as a signal for the adaptive engine.
+- The highest step reached on each item is recorded (in memory only, for now) and is the signal the adaptive engine reads.
+- **Exception: the closest-choices level (level 5) uses spoken hints only.** Steps 1 and 2 are the item's own `hard` lines, and the picture is never highlighted (`pictureHighlight: false` in `data/levels.json`). Steps 3 and 4 (fade, glow) work as at every other level.
 
 ### Short and snappy
-- Each activity takes 1–3 minutes. Keep rounds small (around 3–5 items).
+- Each activity takes 1–3 minutes. Keep rounds small: a describing-words round is 6 items (`adaptation.roundSize` in `data/config.json`).
 - One activity per screen ("widget style"), with large touch targets.
 
 ### Minimal writing
@@ -94,11 +96,11 @@ Each wrong try on an item moves up one step, and the child always finishes the i
 - Use invitational language, not commands ("Want to try this one?" rather than "Do this now").
 - **Every child-facing line is an invitation or a wondering, never a command.** That covers theme lines, activity prompts, hints, picture descriptions and accessible names. The content validator (`src/data/validate.ts`) rejects any sentence that starts with a command verb (look, tap, find, choose, pick, put, drag, try, press, click, collect) and any fail or "wrong" wording. Content that fails validation stops the dev server and fails the tests (in production it logs a warning).
 - **Say "describing words" to children. "Noun phrase" is for teacher-facing text only** (objectives, teacher panel, reports). The same applies to other terms: give each concept one child-friendly name and use it everywhere a child can see or hear it.
-- Give choices: which activity next, which character, which order.
+- Give choices: which character, which order, which picture first. The game picks the type of activity from the level (see Adaptive learning), so the child's choices are Play or Pip's wardrobe, "Another round" or Pip's wardrobe, and which of 3 pictures to start a round with.
 - No countdown timers and no time pressure.
 
 ### Autism-aware
-- Keep the structure predictable: show a visual "what's next" strip and keep the layout consistent.
+- Keep the structure predictable: show a visual "what's next" strip and keep the layout consistent. The strip shows the type of activity now (Spot it or Build it, with progress dots for the 6 items) and the Dance flag at the end. Nothing in it can be pressed, and it never shows a level.
 - No sudden loud sounds. Sound can be muted. No flashing effects. Nothing repeats faster than once a second.
 
 ### Calm mode
@@ -137,9 +139,14 @@ For children who find movement or noise hard. It switches on when the teacher tu
 - **Shared or individual devices?** This decides whether we need the "Who's playing?" picker and per-child rewards, or whether one device is one child.
 - **The class's own names and colours for word types** (describing word, naming word, and so on). The current ones are placeholders in `data/concepts.json`.
 
+## Open items
+
+- Wardrobe will run out (about 64 snowflakes total vs 12 per round); add more outfits or a reward world before a multi-week pilot.
+
 ## Curriculum
 
 - Tag every activity with one or more learning objective IDs mapped to the National Curriculum for England. Show each objective to the teacher in plain words: the teacher must see clearly what each activity teaches (needed for Ofsted).
+- Levels inherit their objective tags from their activity (`data/levels.json` points at an activity in `data/activities.json`), so a level never needs its own tags. The teacher panel shows each level in plain words.
 - Keep objectives in a data file (e.g. `/data/objectives.json`), never hard-coded in game logic. A revised national curriculum is due to be published in 2027 for first teaching from September 2028, so objectives must be re-mappable.
 - The school's current schemes:
   - Literacy Counts (English)
@@ -182,11 +189,34 @@ For children who find movement or noise hard. It switches on when the teacher tu
   - break requests
 - **v1 adaptation is rules-based and explainable.** The teacher dashboard shows what the engine changed for each child and why. No black-box decisions about children.
 
-### Adaptive engine plan (not built yet)
-- Each child has a **level per concept** (not one level overall).
-- **Step down** a level after hints were needed on two items. **Step up** after three items right first time.
+### Levels and in-session adaptation (describing words, Stage 2a: built)
+Levels are defined in data (`data/levels.json`, structure only; the words are in the theme's word bank). The numbers are in `data/config.json` under `adaptation`. Both are checked by the content validator.
+
+| Level | Task | Teacher's name |
+|---|---|---|
+| 1 | Spot it: which tells us more (2 choices) | Which tells us more? (2 choices) |
+| 2 | Spot it: find the describing words | Find the describing words |
+| 3 | Build it: one space ("the [ ] fox"), bank of 4 | Build with one space |
+| 4 | Build it: two spaces, bank of 5 | Build with two spaces |
+| 5 | Build it: two spaces, 6 to 8 closer tiles, spoken hints only | Two spaces, closer choices, spoken hints only |
+
+Level 6 (the diary sentence) is not built yet.
+
+- **Start** at level 1, or at the start level the teacher sets in the teacher panel (saved on the device with calm mode). It is a learning *setting*, not a diagnosis.
+- **Round:** 6 items at the current level. The child picks which of 3 pictures to start with; the game picks the task type for each item from the level.
+- **Up** one level after 3 items in a row finished first time (hint step 0). It is earned during the round and **starts at the next round**. A hint step of 1 or more breaks the run, and **items finished at hint step 3 or 4 never count towards moving up** (the validator rejects an `upMaxHintStep` above 2).
+- **Down** one level after 2 items in a row that needed hint step 2 or more. It **starts at the next item**, and it cancels a planned move up.
+- Only ever one level at a time, never below level 1 or above level 5. A planned move up never stacks, and a run of items carries on across rounds.
+- **No level numbers, no level names and no "up" or "down" messages for children.** They only see the next activity. The validator rejects any child-facing line that says "level", "harder" or "easier", and the browser check looks for level talk on screen and in accessible names.
+- **Memory only, no pupil identity.** The level, the runs and the session log live in memory (`src/adaptive/`) and are gone on reload. Only the teacher's start level is saved. The engine adapts to whoever is playing the device.
+- **Each item supplies content for levels 1 to 5:** `fits`, `notFits` (levels 3 and 4), `notFitsHard` (level 5), a `phrase`, `hint`, `hints.specific` and `hints.focus` (levels 1 to 4), and `hard.hint` and `hard.specific` (level 5, spoken only). Level 5 distractors are the same kind of word as the right ones, and each is visibly contradicted by the picture; fits plus `notFitsHard` gives a bank of 6 to 8. Never use a word the picture shows on the subject, and avoid colour words that match the string of lights unless the word is a fitting word. Check every distractor against the finished drawing.
+- **There are 8 pictures** in the snowy night garden: fox, robin, hedgehog, lantern, cat, snowman, dog and hat. A round uses 6 different ones.
+- The teacher panel shows the current level (and a planned move up), the rules in plain words, and this session's log: item, level, hint step reached, any level change and why.
+
+### Adaptive engine plan (per pupil: not built yet)
+- Each child has a **level per concept** (not one level overall). Today the level is per device session.
 - A concept is **secure** when the child got most of their recent tries right first time, across two or more days.
-- **Items finished at hint step 4 never count towards secure.** Hints help the child finish, but they are not evidence of retention.
+- **Items finished at hint step 3 or 4 never count towards moving up, and items finished at hint step 4 never count towards secure.** Hints help the child finish, but they are not evidence of retention.
 - Spaced retrieval: concepts that are not secure come back in short bursts in later sessions.
 - Needs a **"Who's playing?" picker** (teacher-assigned code or nickname, no real names) so progress belongs to a child. Today there is no pupil identity: rewards are per device.
 - The teacher sees what changed and why, in plain words.
@@ -196,7 +226,7 @@ For children who find movement or noise hard. It switches on when the teacher tu
 - Progress per child, per objective: attempts, mastery and the adaptations applied.
 - Exportable as evidence for planning and inspection.
 - **Teacher gate** (the gear in the top bar), kept out of pupils' way: press and hold for 3 seconds, then answer a times-table question from the 6, 7, 8 and 9 times tables (pupils may know the 2, 5 and 10 times tables).
-- Inside: calm mode, and reset of snowflakes and outfits on this device. **Reset needs a second confirmation** ("Reset" or "Keep them").
+- Inside: calm mode, the describing-words start level and this session's log (see Levels and in-session adaptation), and reset of snowflakes and outfits on this device. **Reset needs a second confirmation** ("Reset" or "Keep them").
 
 ## Data protection (hard constraints)
 

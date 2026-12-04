@@ -97,3 +97,70 @@ describe('Stage 1.5 content rules', () => {
     expect(problems({ wordbanks: { 'noun-phrase': { items } } })).toBe('');
   });
 });
+
+describe('Stage 2a: levels, adaptation numbers and level content', () => {
+  const bank = c.wordbanks['noun-phrase'];
+  const withItem = (id: string, patch: object) => ({ 'noun-phrase': { items: bank.items.map((i) => (i.id === id ? { ...i, ...patch } : i)) } });
+  const adapt = (patch: object) => problems({ adaptation: { ...c.adaptation, ...patch } });
+
+  it('has 8 pictures, each with content for all five levels', () => {
+    expect(bank.items).toHaveLength(8);
+    expect(c.levels).toHaveLength(5);
+    expect(problems({})).toBe('');
+  });
+
+  it('needs levels in order, with known activities and tasks', () => {
+    expect(problems({ levels: [c.levels[1], ...c.levels.slice(1)] })).toMatch(/levels must run 1, 2, 3 in order/);
+    expect(problems({ levels: c.levels.map((l, i) => (i === 0 ? { ...l, activity: 'nope' } : l)) })).toMatch(/Level 1: unknown activity nope/);
+    expect(problems({ levels: c.levels.map((l, i) => (i === 2 ? { ...l, slots: 3 as never } : l)) })).toMatch(/Level 3: a build level has 1 or 2 slots/);
+  });
+
+  it('keeps every number in the config sensible', () => {
+    expect(adapt({ upMaxHintStep: 3 })).toMatch(/hint step 3 or 4 never count towards moving up/);
+    expect(adapt({ upMaxHintStep: 2, downMinHintStep: 2 })).toMatch(/cannot count towards both/);
+    expect(adapt({ maxLevel: 6 })).toMatch(/minLevel and maxLevel must sit inside levels 1 to 5/);
+    expect(adapt({ defaultStartLevel: 9 })).toMatch(/defaultStartLevel/);
+    expect(adapt({ roundSize: 9 })).toMatch(/roundSize 9 needs at least that many different pictures/);
+    expect(adapt({ firstPictureChoices: 7 })).toMatch(/firstPictureChoices/);
+    expect(adapt({ upAfterInARow: 0 })).toMatch(/1 or more/);
+    expect(adapt({ roundSize: 2.5 })).toMatch(/whole number/);
+  });
+
+  it('needs a bank of 6 to 8 tiles at the closest-choices level, and closer wrong words that do not fit', () => {
+    expect(problems({ wordbanks: withItem('fox', { notFitsHard: ['smooth'] }) })).toMatch(/item fox: the bank at level 5 has 3 words, but needs 6 to 8/);
+    expect(problems({ wordbanks: withItem('fox', { notFitsHard: ['a', 'b', 'c', 'd', 'e', 'f', 'g'] }) })).toMatch(/item fox: the bank at level 5 has 9 words/);
+    expect(problems({ wordbanks: withItem('fox', { notFitsHard: ['smooth', 'spotty', 'grey', 'purple', 'orange'] }) })).toMatch(/item fox: "orange" is in both fits and notFitsHard/);
+    expect(problems({ wordbanks: withItem('fox', { notFitsHard: [] }) })).toMatch(/item fox: notFitsHard is empty/);
+  });
+
+  it('applies the size-word rule to the closer wrong words too', () => {
+    expect(problems({ wordbanks: withItem('fox', { notFitsHard: ['huge', 'spotty', 'grey', 'purple', 'pink'] }) })).toMatch(/item fox: size word "huge" used/);
+    expect(problems({ wordbanks: withItem('hedgehog', { notFitsHard: ['big', 'huge', 'smooth', 'fluffy', 'grey'] }) })).toBe('');
+  });
+
+  it('needs spoken hints for the closest-choices level, written as wonderings', () => {
+    expect(problems({ wordbanks: withItem('fox', { hard: { hint: '', specific: 'x' } }) })).toMatch(/item fox: hard.hint is empty/);
+    expect(problems({ wordbanks: withItem('fox', { hard: { hint: 'Look at the fox.', specific: 'I wonder…' } }) })).toMatch(/item fox: hard.hint has a sentence that starts with a command verb \("look"\)/);
+    expect(problems({ wordbanks: withItem('fox', { hard: { hint: 'I wonder…', specific: 'Tap the tail.' } }) })).toMatch(/item fox: hard.specific has a sentence that starts with a command verb \("tap"\)/);
+  });
+
+  it('keeps levels out of everything a child sees or hears', () => {
+    for (const line of ['I wonder which level this is…', 'Shall we try a harder one?', 'Would an easier one be nice?']) {
+      const theme = { ...c.theme, lines: { ...c.theme.lines, nextItem: line } };
+      expect(problems({ theme })).toMatch(/line nextItem mentions levels or says something is harder or easier/);
+      expect(problems({ wordbanks: withItem('fox', { hint: line }) })).toMatch(/item fox: hint mentions levels/);
+    }
+    const everyLine = [...Object.values(c.theme.lines).flat(), ...bank.items.flatMap((i) => [i.alt, i.hint, i.hints.specific, i.hard.hint, i.hard.specific])];
+    for (const line of everyLine) expect(line).not.toMatch(/\b(level|levels|harder|easier)\b/i);
+  });
+
+  it('says "describing word" to children in the new lines too', () => {
+    expect(c.theme.lines.buildPromptOne).toBe('Would you like to build the {noun}? Which describing word tells us about it?');
+    expect(c.theme.lines.choosePicture).toMatch(/^Which picture would you like/);
+  });
+
+  it('the level names and help are for teachers: they may say noun phrase, and are not in theme lines', () => {
+    for (const l of c.levels) expect(Object.values(c.theme.lines).flat().join(' ')).not.toContain(l.teacherName);
+  });
+});
+
