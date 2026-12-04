@@ -2,12 +2,16 @@ import objectivesFile from '../../data/objectives.json';
 import conceptsFile from '../../data/concepts.json';
 import activitiesFile from '../../data/activities.json';
 import config from '../../data/config.json';
-import type { Activity, Concept, Content, Objective, Theme, WordBank, WordClass, WordClassStyle } from './types';
+import type { Activity, Concept, Content, Objective, Theme, Wardrobe, WordBank, WordClass, WordClassStyle } from './types';
 import { validateContent } from './validate';
+import { prepareSvg } from './svg';
 
 const themeFiles = import.meta.glob<Theme>('/themes/*/theme.json', { eager: true, import: 'default' });
 const wordbankFiles = import.meta.glob<WordBank>('/themes/*/wordbanks/*.json', { eager: true, import: 'default' });
 const assetFiles = import.meta.glob<string>('/themes/*/assets/*', { eager: true, query: '?url', import: 'default' });
+/** SVG markup, so Pip, the pictures and outfits can be drawn inline and animated with CSS. */
+const svgFiles = import.meta.glob<string>('/themes/*/assets/*.svg', { eager: true, query: '?raw', import: 'default' });
+const wardrobeFiles = import.meta.glob<Wardrobe>('/themes/*/wardrobe.json', { eager: true, import: 'default' });
 
 function filesFor<T>(files: Record<string, T>, prefix: string): Record<string, T> {
   const out: Record<string, T> = {};
@@ -29,6 +33,11 @@ export function loadContent(themeId: string = config.activeTheme): Content {
     theme,
     wordbanks: filesFor(wordbankFiles, `/themes/${themeId}/wordbanks/`),
     assets: filesFor(assetFiles, `/themes/${themeId}/assets/`),
+    svgs: Object.fromEntries(
+      Object.entries(filesFor(svgFiles, `/themes/${themeId}/assets/`)).map(([name, svg]) => [name, prepareSvg(svg, name)]),
+    ),
+    wardrobe: wardrobeFiles[`/themes/${themeId}/wardrobe.json`] ?? { items: [] },
+    coinsPerItem: config.coinsPerItem,
   };
 
   const problems = validateContent(content);

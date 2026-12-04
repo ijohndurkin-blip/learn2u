@@ -44,8 +44,13 @@ export interface NounPhraseItem {
   notFits: string[];
   phrase: string[];
   hint: string;
+  /** How the pictured animal or object reacts when its phrase is complete. */
+  reaction: Reaction;
   audio: string | null;
 }
+
+export const REACTIONS = ['hop', 'wiggle', 'sway'] as const;
+export type Reaction = (typeof REACTIONS)[number];
 
 export interface WordBank {
   _rules?: string;
@@ -66,14 +71,48 @@ export interface ThemeLines {
   celebrateSpot: string;
   celebrateBuild: string;
   chooseNext: string;
+  roundCoins: string;
+  wardrobeTitle: string;
+  wardrobeWelcome: string;
+  wardrobeBuy: string;
+  wardrobeBought: string;
+  wardrobeSaveUp: string;
+  wardrobeWear: string;
+  wardrobeTakeOff: string;
+  wardrobeBack: string;
+  wardrobeYes: string;
+  wardrobeNotNow: string;
 }
 
 export interface Theme {
   id: string;
   name: string;
   colours: Record<'sky' | 'skyLight' | 'snow' | 'panel' | 'ink' | 'accent', string>;
-  mascot: { name: string; image: string; alt: string };
+  mascot: { name: string; image: string; alt: string; altBase: string };
+  coin: { one: string; many: string };
   lines: ThemeLines;
+}
+
+export const OUTFIT_SLOTS = ['head', 'face', 'neck'] as const;
+export type OutfitSlot = (typeof OUTFIT_SLOTS)[number];
+
+/** Something Pip can wear. Bought once with snowflakes and kept for good. */
+export interface WardrobeItem {
+  id: string;
+  name: string;
+  slot: OutfitSlot;
+  price: number;
+  /** An SVG drawn in the mascot's viewBox, layered on top of Pip (head and face items). */
+  asset?: string;
+  /** Scarves only change the colour of Pip's scarf. */
+  scarfColour?: string;
+  /** The free item Pip starts with (one neck item). */
+  default?: boolean;
+}
+
+export interface Wardrobe {
+  _rules?: string;
+  items: WardrobeItem[];
 }
 
 /** Everything the game needs, resolved for the active theme. */
@@ -86,4 +125,9 @@ export interface Content {
   wordbanks: Record<string, WordBank>;
   /** Asset filename -> bundled URL, for the active theme. */
   assets: Record<string, string>;
+  /** SVG asset filename -> markup ready to inline (ids scoped, hidden from screen readers). */
+  svgs: Record<string, string>;
+  wardrobe: Wardrobe;
+  /** Snowflakes earned for each completed item. Fixed: never random, never reduced by hints. */
+  coinsPerItem: number;
 }

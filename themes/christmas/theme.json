@@ -13,8 +13,10 @@
     "_todo": "Mascot name and design are placeholders until agreed.",
     "name": "Pip",
     "image": "mascot.svg",
-    "alt": "Pip, a small white owl wearing a red scarf"
+    "alt": "Pip, a small white owl wearing a red scarf",
+    "altBase": "Pip, a small white owl wearing"
   },
+  "coin": { "one": "snowflake", "many": "snowflakes" },
   "lines": {
     "welcome": "Hello! I'm Pip. Shall we play with describing words?",
     "chooseStart": "Would you like to spot describing words, or build with them?",
@@ -28,6 +30,17 @@
     "nextItem": "Next one?",
     "celebrateSpot": "You spotted them all!",
     "celebrateBuild": "You built it!",
-    "chooseNext": "What would you like to do next?"
+    "chooseNext": "What would you like to do next?",
+    "roundCoins": "You earned {coins} {coinName}!",
+    "wardrobeTitle": "Pip's wardrobe",
+    "wardrobeWelcome": "Want to dress me up? Would you like to try something on?",
+    "wardrobeBuy": "Would you like the {outfit} for {price} {coinName}?",
+    "wardrobeBought": "Thank you! I love my {outfit}!",
+    "wardrobeSaveUp": "Collect {more} more {coinName} to get the {outfit}.",
+    "wardrobeWear": "Here I am in my {outfit}!",
+    "wardrobeTakeOff": "I have taken off my {outfit}.",
+    "wardrobeBack": "Back to playing",
+    "wardrobeYes": "Yes, please",
+    "wardrobeNotNow": "Not now"
   }
 }
