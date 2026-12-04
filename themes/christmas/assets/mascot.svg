@@ -1,7 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 220" role="img">
-<path class="pip-wing-l" d="M48 120 Q20 150 44 186 Q56 150 60 132 Z" fill="#DDE5F0"/>
-<path class="pip-wing-r" d="M152 120 Q180 150 156 186 Q144 150 140 132 Z" fill="#DDE5F0"/>
+<path class="pip-wing-l" d="M48 120 Q20 150 44 186 Q56 150 60 132 Z" fill="#DDE5F0" stroke="#6F7FA0" stroke-width="2.5" stroke-linejoin="round"/>
+<path class="pip-wing-r" d="M152 120 Q180 150 156 186 Q144 150 140 132 Z" fill="#DDE5F0" stroke="#6F7FA0" stroke-width="2.5" stroke-linejoin="round"/>
 <g class="pip-body">
+<g class="pip-outline" fill="#FFFFFF" stroke="#6F7FA0" stroke-width="5" stroke-linejoin="round">
+<ellipse cx="100" cy="140" rx="60" ry="66"/>
+<path d="M48 62 L56 24 L78 52 Z"/><path d="M152 62 L144 24 L122 52 Z"/>
+<circle cx="100" cy="80" r="56"/>
+</g>
 <ellipse cx="100" cy="140" rx="60" ry="66" fill="#FFFFFF"/>
 <g fill="#C8D3E3"><path d="M80 160 q6 6 12 0"/><path d="M104 172 q6 6 12 0"/><path d="M84 186 q6 6 12 0"/><path d="M108 194 q6 6 12 0"/></g>
 <path d="M48 62 L56 24 L78 52 Z" fill="#FFFFFF"/><path d="M152 62 L144 24 L122 52 Z" fill="#FFFFFF"/>

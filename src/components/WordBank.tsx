@@ -11,10 +11,13 @@ interface WordBankProps {
   drag: ReturnType<typeof useDrag>;
   nudge: { tile: string; key: number } | null;
   onTap: (tile: string) => void;
+  /** Hint ladder: tiles that dim, and the one tile that glows. */
+  faded?: ReadonlySet<string>;
+  glowing?: string | null;
 }
 
 /** The bank of tiles to choose from. Placed tiles leave a gap, so the layout never jumps. */
-export function WordBank({ tiles, placed, selected, wordClass, styles, drag, nudge, onTap }: WordBankProps) {
+export function WordBank({ tiles, placed, selected, wordClass, styles, drag, nudge, onTap, faded, glowing }: WordBankProps) {
   return (
     <div className="word-bank" role="group" aria-label="Word bank">
       {tiles.map((t) =>
@@ -30,6 +33,8 @@ export function WordBank({ tiles, placed, selected, wordClass, styles, drag, nud
             styles={styles}
             draggable
             selected={selected === t}
+            faded={faded?.has(t)}
+            glowing={glowing === t}
             nudgeKey={nudge?.tile === t ? nudge.key : undefined}
             onClick={() => onTap(t)}
             {...drag.bind(t)}

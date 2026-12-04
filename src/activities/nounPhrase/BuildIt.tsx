@@ -10,6 +10,7 @@ import { WordBank } from '../../components/WordBank';
 import { Icon } from '../../components/Icon';
 import { useDrag } from '../../dragdrop/useDrag';
 import { useTilePlacement } from '../../dragdrop/useTilePlacement';
+import { fadeAfterMiss, glowingTile, hintLine, pictureFocus, useHintLadder } from './hints';
 import { ADJECTIVE_SLOTS, bankTilesFor, capitalise, expandedPhrase, fillLine, fitsPicture, isPhraseComplete, shuffle, type SlotId } from './check';
 
 interface BuildItProps {
@@ -34,14 +35,20 @@ export function BuildIt({ content, activity, onProgress, onItemComplete, onDone 
   const [nudge, setNudge] = useState<{ tile: string; key: number } | null>(null);
   const [cheer, setCheer] = useState(0);
   const [react, setReact] = useState(0);
+  const [faded, setFaded] = useState<Set<string>>(new Set());
+  const ladder = useHintLadder('build');
+  const { level } = ladder;
   const phraseRef = useRef<HTMLDivElement>(null);
   const complete = isPhraseComplete(placement.state.slots);
   const vars = { noun: item.noun };
+  const glow = complete ? null : glowingTile(level, item, placement.placedTiles);
 
   useEffect(() => {
     placement.reset();
     setNudge(null);
     setReact(0);
+    setFaded(new Set());
+    ladder.reset(item.id, 'build');
     const prompt = fillLine(theme.lines.buildPrompt, vars);
     setLine(prompt);
     speak(prompt);
@@ -54,8 +61,12 @@ export function BuildIt({ content, activity, onProgress, onItemComplete, onDone 
     if (!fitsPicture(item, tile)) {
       setNudge((n) => ({ tile, key: (n?.key ?? 0) + 1 }));
       placement.select(null);
-      setLine(item.hint);
-      speak(item.hint, item.audio);
+      // One rung up the hint ladder. Rung 1 is the item's own wondering hint.
+      const rung = ladder.miss();
+      const said = hintLine(rung, item.hints, item.hint);
+      setFaded((f) => fadeAfterMiss(rung, f, bank, item, tile));
+      setLine(said);
+      speak(said, rung === 1 ? item.audio : null);
       return false;
     }
     placement.place(tile, slot);
@@ -66,6 +77,7 @@ export function BuildIt({ content, activity, onProgress, onItemComplete, onDone 
     playSfx('place');
     setCheer((c) => c + 1);
     if (isPhraseComplete(slots)) {
+      ladder.complete();
       const phrase = expandedPhrase(item, ADJECTIVE_SLOTS.map((id) => slots[id]!));
       const said = `${theme.lines.praise[index % theme.lines.praise.length]} ${capitalise(phrase)}.`;
       setLine(said);
@@ -87,6 +99,12 @@ export function BuildIt({ content, activity, onProgress, onItemComplete, onDone 
 
   function tapTile(tile: string) {
     if (complete) return;
+    // "Let's do it together": the glowing tile goes straight into the first empty space.
+    const open = ADJECTIVE_SLOTS.find((id) => !placement.state.slots[id]);
+    if (tile === glow && open) {
+      attempt(tile, open);
+      return;
+    }
     if (placement.state.selected === tile) {
       placement.select(null);
       return;
@@ -118,7 +136,7 @@ export function BuildIt({ content, activity, onProgress, onItemComplete, onDone 
 
   return (
     <div className="stage">
-      <Picture svg={svgs[item.picture]} alt={item.alt} reaction={item.reaction} reactKey={react} />
+      <Picture svg={svgs[item.picture]} alt={item.alt} reaction={item.reaction} reactKey={react} focus={pictureFocus(level, item.hints, complete)} />
       <div className="task">
         <Mascot line={line} icon={<Icon name="blocks" />} cheerKey={cheer} />
 
@@ -147,6 +165,8 @@ export function BuildIt({ content, activity, onProgress, onItemComplete, onDone 
             styles={wordClasses}
             drag={drag}
             nudge={nudge}
+            faded={faded}
+            glowing={glow}
             onTap={tapTile}
           />
         </div>

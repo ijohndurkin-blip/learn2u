@@ -1,5 +1,5 @@
 {
-  "_rules": "Content rules (checked by a person; the loader checks the ones marked *): 1) Every fits word must be visible in the picture. 2) Every notFits word must be visibly contradicted by the picture (colour, shape or texture). No sound, feeling or other unseeable words. 3*) Size words (big, tiny, small, little, huge, large, giant) are only allowed when sizeComparison is true, meaning the picture shows something to compare size against; otherwise use colour, shape or texture words. 4*) phrase words must come from fits. 5) Hints are wonderings, not commands. All words and pictures are original.",
+  "_rules": "Content rules (checked by a person; the loader checks the ones marked *): 1) Every fits word must be visible in the picture. 2) Every notFits word must be visibly contradicted by the picture (colour, shape or texture). No sound, feeling or other unseeable words. 3*) Size words (big, tiny, small, little, huge, large, giant) are only allowed when sizeComparison is true, meaning the picture shows something to compare size against; otherwise use colour, shape or texture words. 4*) phrase words must come from fits. 5) Hints are wonderings or invitations, never commands (PDA-aware): no hint line starts with look, tap, find, choose, pick, put, drag, try, press or click. 6*) hints (specific, easier, together) are needed for every item; each focus part must exist as a data-hint marker in the item's picture. 7) All words and pictures are original.",
   "items": [
     {
       "id": "fox",
@@ -12,6 +12,12 @@
       "notFits": ["blue", "spotty", "smooth"],
       "phrase": ["fluffy", "orange"],
       "hint": "I wonder what colour the fox's fur is…",
+      "hints": {
+        "specific": "I wonder what the fox's tail is like… Can you see its fur?",
+        "focus": ["fur"],
+        "easier": "I've faded a few words, so there is less to choose from.",
+        "together": "Shall we do it together? The glowing word is ready for you."
+      },
       "reaction": "hop",
       "audio": null
     },
@@ -26,6 +32,12 @@
       "notFits": ["square", "purple", "stripy"],
       "phrase": ["round", "red"],
       "hint": "I wonder what shape the robin is…",
+      "hints": {
+        "specific": "I wonder about the robin's front… What colour and shape can you see?",
+        "focus": ["chest"],
+        "easier": "I've faded a few words, so there is less to choose from.",
+        "together": "Shall we do it together? The glowing word is ready for you."
+      },
       "reaction": "hop",
       "audio": null
     },
@@ -40,6 +52,12 @@
       "notFits": ["big", "smooth", "pink"],
       "phrase": ["tiny", "spiky"],
       "hint": "I wonder if the hedgehog is bigger or smaller than the boot…",
+      "hints": {
+        "specific": "I wonder what's on the hedgehog's back… Can you see the spikes? How does it compare with the boot?",
+        "focus": ["spikes", "boot"],
+        "easier": "I've faded a few words, so there is less to choose from.",
+        "together": "Shall we do it together? The glowing word is ready for you."
+      },
       "reaction": "wiggle",
       "audio": null
     },
@@ -54,6 +72,12 @@
       "notFits": ["purple", "spotty", "square"],
       "phrase": ["shiny", "yellow"],
       "hint": "I wonder what colour the lantern is…",
+      "hints": {
+        "specific": "I wonder what the lantern's glass looks like… Can you see how it shines?",
+        "focus": ["glass"],
+        "easier": "I've faded a few words, so there is less to choose from.",
+        "together": "Shall we do it together? The glowing word is ready for you."
+      },
       "reaction": "sway",
       "audio": null
     }

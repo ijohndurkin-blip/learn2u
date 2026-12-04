@@ -8,5 +8,7 @@
 <path d="M150 236 Q176 244 170 254 Q156 258 146 252 Z" fill="#D9B48F"/>
 <circle cx="172" cy="252" r="3.5" fill="#1F2433"/><circle cx="156" cy="242" r="3" fill="#1F2433"/>
 <ellipse cx="112" cy="262" rx="7" ry="4" fill="#5A3E2A"/><ellipse cx="138" cy="262" rx="7" ry="4" fill="#5A3E2A"/>
+<ellipse data-hint="spikes" cx="118" cy="222" rx="58" ry="36" fill="none" stroke="#FFD37A" stroke-width="5" opacity="0" pointer-events="none"/>
 </g>
+<rect data-hint="boot" x="198" y="76" width="150" height="184" rx="16" fill="none" stroke="#FFD37A" stroke-width="5" opacity="0" pointer-events="none"/>
 </svg>

@@ -15,6 +15,11 @@ export function prepareSvg(svg: string, fileName: string): string {
   return scopeIds(svg, prefix).replace(/<svg\b([^>]*?)\s*role="img"/, '<svg$1 aria-hidden="true" focusable="false"');
 }
 
+/** Does the SVG have a highlight marker with this name (data-hint="...")? */
+export function hasHintTarget(svg: string, name: string): boolean {
+  return svg.includes(`data-hint="${name}"`);
+}
+
 /** Does the SVG have an element with this class? */
 export function hasPart(svg: string, className: string): boolean {
   return new RegExp(`class="([^"]*\\s)?${className}(\\s[^"]*)?"`).test(svg);

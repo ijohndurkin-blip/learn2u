@@ -13,10 +13,14 @@ interface TileProps extends Omit<HTMLAttributes<HTMLButtonElement>, 'style'> {
   /** Change this to replay the gentle "not this one" nudge. */
   nudgeKey?: number;
   fixed?: boolean;
+  /** Hint ladder: a wrong option dims (it stays in place and can still be tapped). */
+  faded?: boolean;
+  /** Hint ladder: the right tile glows softly. */
+  glowing?: boolean;
 }
 
 /** A word tile. Colour is never the only cue: each word class also has its own shape and icon. */
-export function Tile({ text, wordClass, styles, selected, draggable, nudgeKey, fixed, className, ...rest }: TileProps) {
+export function Tile({ text, wordClass, styles, selected, draggable, nudgeKey, fixed, faded, glowing, className, ...rest }: TileProps) {
   const s = wordClass ? styles[wordClass] : undefined;
   const style = s ? ({ '--tile-colour': s.colour } as CSSProperties) : undefined;
   const classes = [
@@ -25,6 +29,8 @@ export function Tile({ text, wordClass, styles, selected, draggable, nudgeKey, f
     selected ? 'is-selected' : '',
     draggable ? 'is-draggable' : '',
     fixed ? 'is-fixed' : '',
+    faded ? 'is-faded' : '',
+    glowing ? 'is-glowing' : '',
     nudgeKey ? `nudge-${nudgeKey % 2}` : '',
     className ?? '',
   ]
