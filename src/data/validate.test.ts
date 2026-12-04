@@ -44,7 +44,7 @@ describe('Stage 1.5 content rules', () => {
     const edit = (patch: (i: (typeof bank.items)[number]) => object) => ({
       'noun-phrase': { items: bank.items.map((i) => (i.id === 'fox' ? { ...i, ...patch(i) } : i)) },
     });
-    expect(problems({ wordbanks: edit((i) => ({ hints: { ...i.hints, easier: '' } })) })).toMatch(/item fox: hints.easier is empty/);
+    expect(problems({ wordbanks: edit((i) => ({ hints: { ...i.hints, specific: '' } })) })).toMatch(/item fox: hints.specific is empty/);
     expect(problems({ wordbanks: edit((i) => ({ hints: { ...i.hints, focus: [] } })) })).toMatch(/hints.focus needs at least one/);
     expect(problems({ wordbanks: edit((i) => ({ hints: { ...i.hints, focus: ['wings'] } })) })).toMatch(/"wings" has no data-hint marker/);
   });
@@ -55,20 +55,41 @@ describe('Stage 1.5 content rules', () => {
     expect(problems({ wordbanks: { 'noun-phrase': { items } } })).toMatch(/hints.specific uses fail or "wrong" wording/);
   });
 
-  it.each(['look', 'tap', 'find', 'choose', 'pick', 'put', 'drag', 'try', 'press', 'click'])(
-    'rejects a hint line that starts with the command "%s"',
-    (verb) => {
-      const bank = c.wordbanks['noun-phrase'];
-      const line = `${verb[0].toUpperCase()}${verb.slice(1)} at the fox.`;
-      for (const field of ['hint', 'specific', 'easier', 'together'] as const) {
-        const items = bank.items.map((i) =>
-          i.id === 'fox' ? (field === 'hint' ? { ...i, hint: line } : { ...i, hints: { ...i.hints, [field]: line } }) : i,
-        );
-        const name = field === 'hint' ? 'hint' : `hints.${field}`;
-        expect(problems({ wordbanks: { 'noun-phrase': { items } } })).toMatch(new RegExp(`item fox: ${name.replace('.', '\\.')} starts with a command verb \\("${verb}"\\)`));
-      }
-    },
-  );
+  const COMMANDS = ['look', 'tap', 'find', 'choose', 'pick', 'put', 'drag', 'try', 'press', 'click', 'collect'];
+
+  it.each(COMMANDS)('rejects item text with a sentence that starts with the command "%s"', (verb) => {
+    const bank = c.wordbanks['noun-phrase'];
+    const line = `${verb[0].toUpperCase()}${verb.slice(1)} at the fox.`;
+    for (const field of ['hint', 'specific', 'alt'] as const) {
+      const items = bank.items.map((i) => {
+        if (i.id !== 'fox') return i;
+        return field === 'hint' ? { ...i, hint: line } : field === 'alt' ? { ...i, alt: line } : { ...i, hints: { ...i.hints, specific: line } };
+      });
+      const name = field === 'specific' ? 'hints\\.specific' : field;
+      expect(problems({ wordbanks: { 'noun-phrase': { items } } })).toMatch(new RegExp(`item fox: ${name} has a sentence that starts with a command verb \\("${verb}"\\)`));
+    }
+  });
+
+  it.each(COMMANDS)('rejects a theme line with a sentence that starts with the command "%s"', (verb) => {
+    const line = `Can you see it? ${verb[0].toUpperCase()}${verb.slice(1)} the words.`;
+    const theme = { ...c.theme, lines: { ...c.theme.lines, buildPrompt: line, praise: ['Yes!', line] } };
+    const out = problems({ theme });
+    expect(out).toMatch(new RegExp(`line buildPrompt has a sentence that starts with a command verb \\("${verb}"\\)`));
+    expect(out).toMatch(new RegExp(`line praise has a sentence that starts with a command verb \\("${verb}"\\)`));
+  });
+
+  it('accepts every child-facing line in the Christmas theme as it is', () => {
+    expect(problems({})).toBe('');
+  });
+
+  it('keeps "noun phrase" out of child-facing lines: it is for teachers only', () => {
+    const everyLine = [
+      ...Object.values(c.theme.lines).flat(),
+      ...c.wordbanks['noun-phrase'].items.flatMap((i) => [i.alt, i.hint, i.hints.specific]),
+    ];
+    for (const line of everyLine) expect(line).not.toMatch(/noun phrase/i);
+    expect(c.theme.lines.buildPrompt).toBe('Would you like to build the {noun}? Which two describing words tell us about it?');
+  });
 
   it('accepts a hint that starts with a wondering or an invitation', () => {
     const bank = c.wordbanks['noun-phrase'];

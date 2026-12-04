@@ -12,7 +12,8 @@ export type IconName =
   | 'hand'
   | 'snowflake'
   | 'gear'
-  | 'hanger';
+  | 'hanger'
+  | 'flag';
 
 /** Small inline icons, so nothing is fetched from elsewhere and emoji never vary by device. */
 export function Icon({ name, size = '1em' }: { name: IconName; size?: string }) {
@@ -109,6 +110,13 @@ export function Icon({ name, size = '1em' }: { name: IconName; size?: string }) 
             strokeLinecap="round"
             strokeLinejoin="round"
           />
+        </svg>
+      );
+    case 'flag':
+      return (
+        <svg {...common}>
+          <path d="M6 21V3" stroke="currentColor" strokeWidth="2.4" fill="none" strokeLinecap="round" />
+          <path d="M6.5 4.5h12l-3 4.2 3 4.2h-12z" fill="currentColor" />
         </svg>
       );
     case 'hand':

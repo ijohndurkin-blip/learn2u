@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
-import type { HintLadderText, HintLevel, NounPhraseItem } from '../../data/types';
+import type { HintLadderText, HintLevel, NounPhraseItem, ThemeLines } from '../../data/types';
 import { completeHintRecord, recordHintLevel, startHintRecord, type HintRecord } from './hintLog';
-import { fitsPicture, type FindTask } from './check';
+import { fitsPicture, type FindTask, type SpotTask } from './check';
 
 /**
  * The hint ladder. Each wrong try on an item moves one rung up, and the child always finishes the item themselves:
@@ -14,12 +14,28 @@ export function nextLevel(level: HintLevel): HintLevel {
   return Math.min(level + 1, 4) as HintLevel;
 }
 
-/** The line for rungs 2-4. Rung 1 is the activity's own wondering hint, so it is passed in. */
-export function hintLine(level: HintLevel, hints: HintLadderText, firstHint: string): string {
+/**
+ * The line for rungs 2-4. Rung 1 is the activity's own wondering hint, so it is passed in.
+ * Rung 3 says what actually faded: one thing or more than one ("choice" in Spot it, "word" in Build it).
+ * `fadedCount` is how many things are faded on screen. If nothing faded, rung 3 repeats the rung 2 hint.
+ */
+export function hintLine(
+  level: HintLevel,
+  hints: HintLadderText,
+  firstHint: string,
+  lines: ThemeLines,
+  activity: 'spot' | 'build',
+  fadedCount: number,
+): string {
   if (level <= 1) return firstHint;
   if (level === 2) return hints.specific;
-  if (level === 3) return hints.easier;
-  return hints.together;
+  if (level === 3) {
+    if (fadedCount <= 0) return hints.specific;
+    const one = activity === 'spot' ? lines.spotFadedOne : lines.buildFadedOne;
+    const some = activity === 'spot' ? lines.spotFadedSome : lines.buildFadedSome;
+    return fadedCount === 1 ? one : some;
+  }
+  return lines.hintTogether;
 }
 
 /** Parts of the picture to highlight. Only from rung 2, and only while the item is still open. */
@@ -37,6 +53,12 @@ export function spotOptionFaded(level: HintLevel, tellsMore: boolean): boolean {
 /** "Find the describing words": the words that are not describing words fade from rung 3. */
 export function spotWordFaded(level: HintLevel, wordClass: string): boolean {
   return level >= 3 && wordClass !== 'adjective';
+}
+
+/** How many things are faded in the Spot it task on screen (words that are not describing words, or the phrase that tells less). */
+export function spotFadedCount(level: HintLevel, task: SpotTask, found: ReadonlySet<number>): number {
+  if (task.kind === 'whichMore') return task.options.filter((o) => spotOptionFaded(level, o.tellsMore)).length;
+  return task.words.filter((w, i) => !found.has(i) && spotWordFaded(level, w.wordClass)).length;
 }
 
 /** The correct phrase glows on rung 4. */

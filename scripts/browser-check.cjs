@@ -8,6 +8,9 @@
  * the teacher gate and reset, calm mode, reduced motion, and that nothing repeats faster than 1 s.
  * Also checks the hint ladder (four misses in Spot it and Build it), that the picture is clipped to the
  * card's rounded corners, and that Pip sits on a soft circle with an outline.
+ * Also checks that the miss-3 and miss-4 lines match what faded and glowed, that every tile, slot, choice and
+ * strip button has an accessible name, that Dance is an end marker (not a button), and that no child-facing
+ * text says "noun phrase" or starts a sentence with a command.
  */
 const { chromium, devices } = require('playwright');
 const fs = require('fs');
@@ -19,6 +22,7 @@ const bank = JSON.parse(fs.readFileSync(path.join(__dirname, '../themes/christma
 const items = Object.fromEntries(bank.items.map((i) => [i.noun, i]));
 const FORBIDDEN = /\b(wrong|incorrect|fail|failed|game over|lose|lost)\b/i;
 const { coinsPerItem } = JSON.parse(fs.readFileSync(path.join(__dirname, '../data/config.json'), 'utf8'));
+const lines = JSON.parse(fs.readFileSync(path.join(__dirname, '../themes/christmas/theme.json'), 'utf8')).lines;
 const wardrobe = JSON.parse(fs.readFileSync(path.join(__dirname, '../themes/christmas/wardrobe.json'), 'utf8'));
 const GATE_FACTORS = [6, 7, 8, 9];
 
@@ -174,12 +178,50 @@ async function runReducedMotion(browser, cfg) {
 
 
 const ITEMS_BY_ALT = Object.fromEntries(bank.items.map((i) => [i.alt, i]));
-const COMMAND_START = /^\W*(look|tap|find|choose|pick|put|drag|try|press|click)\b/i;
+const COMMAND_START = /^\W*(look|tap|find|choose|pick|put|drag|try|press|click|collect)\b/i;
 
 /** Every hint line a child sees must be an invitation or a wondering, with no fail wording. */
 function assertGentle(text, where) {
   assert(!FORBIDDEN.test(text), `${where}: forbidden wording in "${text}"`);
-  assert(!COMMAND_START.test(text), `${where}: "${text}" starts with a command`);
+  for (const sentence of text.split(/(?<=[.!?…])\s+/)) assert(!COMMAND_START.test(sentence), `${where}: "${text}" has a sentence that starts with a command`);
+  assert(!/noun phrase/i.test(text), `${where}: "${text}" uses teacher wording`);
+}
+
+/**
+ * Every tile, slot, choice and strip button needs an accessible name, and it must start with what the child sees
+ * (its word, phrase or label). Returns the number of buttons checked.
+ */
+async function assertNamed(page, where) {
+  const rows = await page.evaluate(() =>
+    [...document.querySelectorAll('.tile:not(.tile--ghost), .slot, .choice, .next-strip__button')].map((el) => ({
+      cls: el.className,
+      name: el.getAttribute('aria-label') || '',
+      text: (el.querySelector('.tile__text') || el).textContent.trim(),
+    })),
+  );
+  assert(rows.length > 0, `${where}: found buttons to name`);
+  for (const r of rows) {
+    assert(r.name.trim(), `${where}: "${r.text}" (${r.cls}) has no accessible name`);
+    if (r.text) assert(r.name.toLowerCase().startsWith(r.text.toLowerCase()), `${where}: name "${r.name}" does not start with its text "${r.text}"`);
+  }
+  return rows.length;
+}
+
+/** Dance is the end of the "what's next" strip: a flag, a dotted line, and nothing to press. */
+async function assertDanceMarker(page, where) {
+  const end = page.locator('.next-strip li.is-end');
+  assert((await end.count()) === 1, `${where}: Dance is the end marker`);
+  assert((await end.locator('button, a, [role=button]').count()) === 0, `${where}: Dance is not a button`);
+  assert((await end.evaluate((el) => getComputedStyle(el).backgroundColor)) === 'rgba(0, 0, 0, 0)', `${where}: Dance has no button background`);
+  assert((await end.evaluate((el) => getComputedStyle(el).pointerEvents)) === 'none', `${where}: Dance cannot be pressed`);
+  const line = await end.evaluate((el) => {
+    const c = getComputedStyle(el, '::before');
+    return { style: c.borderTopStyle, width: parseFloat(c.width) };
+  });
+  assert(line.style === 'dotted' && line.width > 16, `${where}: a dotted line leads to Dance (${JSON.stringify(line)})`);
+  assert((await end.locator('svg').count()) === 1, `${where}: Dance has a finish icon`);
+  const next = await end.evaluate((el) => !el.nextElementSibling);
+  assert(next, `${where}: Dance is last in the strip`);
 }
 
 /** The hint ladder: four misses on one item, then the child finishes it themselves for the usual snowflakes. */
@@ -235,12 +277,13 @@ async function runHintLadder(browser, cfg) {
   await focusVisible(item, 'spot rung 2');
   await shot('1-spot-rung2');
   await tap(plain);
-  await say(item.hints.easier, 'spot rung 3');
+  await say(lines.spotFadedOne, 'spot rung 3');
   assert((await page.locator('.choices .choice.is-faded').count()) === 1 && (await plain.getAttribute('class')).includes('is-faded'), 'spot rung 3: the plain phrase fades');
   assert(!(await right.getAttribute('class')).includes('is-faded'), 'spot rung 3: the right phrase stays clear');
   await tap(plain); // the faded option can still be tapped
-  await say(item.hints.together, 'spot rung 4');
+  await say(lines.hintTogether, 'spot rung 4');
   assert((await right.getAttribute('class')).includes('is-glowing'), 'spot rung 4: the right phrase glows');
+  await assertNamed(page, 'spot rung 4');
   await checkNoFastLoops(page, 'spot rung 4');
   await shot('2-spot-rung4');
   const start = await coins(page);
@@ -262,11 +305,11 @@ async function runHintLadder(browser, cfg) {
   await say(item.hints.specific, 'find rung 2');
   await focusVisible(item, 'find rung 2');
   await tap(noun);
-  await say(item.hints.easier, 'find rung 3');
+  await say(lines.spotFadedSome, 'find rung 3');
   assert((await page.locator('.task .phrase-row .tile.is-faded').count()) === 2, 'find rung 3: the and the noun fade');
   assert((await page.locator('.task .phrase-row .tile.is-glowing').count()) === 0, 'find rung 3: nothing glows yet');
   await tap(noun);
-  await say(item.hints.together, 'find rung 4');
+  await say(lines.hintTogether, 'find rung 4');
   assert((await tiles.nth(1).getAttribute('class')).includes('is-glowing'), 'find rung 4: the first describing word glows');
   await tap(tiles.nth(1));
   assert((await tiles.nth(2).getAttribute('class')).includes('is-glowing'), 'find rung 4: the next describing word glows');
@@ -293,14 +336,15 @@ async function runHintLadder(browser, cfg) {
   await focusVisible(item, 'build rung 2');
   await shot('3-build-rung2');
   await miss(wrong[1]);
-  await say(item.hints.easier, 'build rung 3');
+  await say(lines.buildFadedOne, 'build rung 3');
   assert((await page.locator('.word-bank .tile.is-faded').count()) === 1, 'build rung 3: one wrong tile fades');
   assert((await bankTile(wrong[1]).getAttribute('class')).includes('is-faded'), 'build rung 3: the tile just tried fades');
   for (const w of item.fits) assert(!(await bankTile(w).getAttribute('class')).includes('is-faded'), `build rung 3: "${w}" stays clear`);
   await miss(wrong[1]); // a faded tile still gets a gentle redirect
-  await say(item.hints.together, 'build rung 4');
+  await say(lines.hintTogether, 'build rung 4');
   assert((await page.locator('.word-bank .tile.is-faded').count()) === wrong.length, 'build rung 4: every wrong tile fades');
   assert((await page.locator('.word-bank .tile.is-glowing').count()) === 1, 'build rung 4: one tile glows');
+  await assertNamed(page, 'build rung 4');
   await checkNoFastLoops(page, 'build rung 4');
   await shot('4-build-rung4');
   const buildStart = await coins(page);
@@ -339,11 +383,17 @@ async function run(browser, cfg) {
     const text = await page.locator('body').innerText();
     const bad = text.match(FORBIDDEN);
     assert(!bad, `forbidden wording on screen: ${bad && bad[0]}`);
+    // "Noun phrase" is for teachers. A child sees and hears "describing words", including in accessible names.
+    const labels = (await page.locator('[aria-label]').evaluateAll((els) => els.map((e) => e.getAttribute('aria-label')))).join(' | ');
+    assert(!/noun phrase/i.test(`${text} ${labels}`), 'child-facing text says "noun phrase"');
   };
 
   await page.goto(BASE);
   await page.waitForSelector('.big-choice');
   await shot('0-start');
+  await checkWording();
+  await assertDanceMarker(page, 'start');
+  assert((await assertNamed(page, 'start')) === 2, 'start: both strip buttons are named');
   assert((await coins(page)) === 0, 'starts with no snowflakes');
   await checkNoFastLoops(page, 'start');
 
@@ -352,6 +402,9 @@ async function run(browser, cfg) {
   for (let i = 0; i < 4; i++) {
     await page.waitForSelector('.choices, .task .phrase-row');
     await expectSpoken(page, await bubble(page), `spot ${i}`);
+    assertGentle(await bubble(page), `spot ${i} prompt`);
+    await assertNamed(page, `spot ${i}`);
+    await checkWording();
     if (await page.locator('.choices').count()) {
       const opts = page.locator('.choices .choice');
       const texts = await opts.allTextContents();
@@ -379,6 +432,9 @@ async function run(browser, cfg) {
   }
   await page.waitForSelector('.mascot__img.is-dancing');
   assert((await bubble(page)).includes('You spotted them all!'), 'spot celebration line');
+  await assertDanceMarker(page, 'celebration');
+  assert((await page.locator('.next-strip li.is-end.is-current').count()) === 1, 'celebration: the strip points at the Dance marker');
+  await shot('2-spot-celebrate-strip');
   const roundCoins = 4 * coinsPerItem;
   assert((await bubble(page)).includes(`You earned ${roundCoins} snowflakes!`), 'celebration says how many snowflakes');
   assert((await page.locator('.tally').getAttribute('aria-label')) === `You earned ${roundCoins} snowflakes`, 'coin tally');
@@ -399,6 +455,10 @@ async function run(browser, cfg) {
     const label = await page.locator('.task .phrase-row .tile.is-fixed').last().getAttribute('aria-label');
     const item = items[label.split(',')[0]];
     assert(item, `unknown noun in ${label}`);
+    await page.waitForFunction((t) => document.querySelector('.bubble__text')?.textContent.trim() === t, lines.buildPrompt.replace('{noun}', item.noun), { timeout: 3000 });
+    assertGentle(lines.buildPrompt.replace('{noun}', item.noun), `build ${i} prompt`);
+    await assertNamed(page, `build ${i}`);
+    await checkWording();
     const bankTile = (w) => page.locator('.word-bank .tile', { hasText: new RegExp(`^${w}$`) });
     const slot = (id) => page.locator(`[data-slot-id="${id}"]`);
     const notFit = (await page.locator('.word-bank .tile').allTextContents()).find((t) => item.notFits.includes(t));

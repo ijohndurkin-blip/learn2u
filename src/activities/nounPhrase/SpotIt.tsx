@@ -7,7 +7,7 @@ import { Picture } from '../../components/Picture';
 import { Tile } from '../../components/Tile';
 import { Icon } from '../../components/Icon';
 import { allFound, buildSpotRound, capitalise, fillLine, type SpotTask } from './check';
-import { glowingWordIndex, hintLine, pictureFocus, spotOptionFaded, spotOptionGlowing, spotWordFaded, useHintLadder } from './hints';
+import { glowingWordIndex, hintLine, pictureFocus, spotFadedCount, spotOptionFaded, spotOptionGlowing, spotWordFaded, useHintLadder } from './hints';
 
 interface SpotItProps {
   content: Content;
@@ -70,7 +70,8 @@ export function SpotIt({ content, activity, onProgress, onItemComplete, onDone }
 
   /** A try that did not fit: Pip moves one rung up the hint ladder. Rung 1 is the usual wondering. */
   function wonder(firstHint: string) {
-    const hint = hintLine(ladder.miss(), task.item.hints, firstHint);
+    const rung = ladder.miss();
+    const hint = hintLine(rung, task.item.hints, firstHint, theme.lines, 'spot', spotFadedCount(rung, task, found));
     setLine(hint);
     speak(hint);
   }
@@ -95,6 +96,7 @@ export function SpotIt({ content, activity, onProgress, onItemComplete, onDone }
               <button
                 key={o.text}
                 type="button"
+                aria-label={o.text}
                 className={`choice${chosen === i && o.tellsMore ? ' is-right' : ''}${spotOptionFaded(level, o.tellsMore) ? ' is-faded' : ''}${!complete && spotOptionGlowing(level, o.tellsMore) ? ' is-glowing' : ''}`}
                 disabled={complete}
                 onClick={() => {
@@ -112,7 +114,7 @@ export function SpotIt({ content, activity, onProgress, onItemComplete, onDone }
             ))}
           </div>
         ) : (
-          <div className="phrase-row" role="group" aria-label="Find the describing words" ref={answerRef}>
+          <div className="phrase-row" role="group" aria-label="Words in the phrase" ref={answerRef}>
             {task.words.map((w, i) => {
               const isFound = found.has(i);
               const glowIndex = complete ? -1 : glowingWordIndex(level, task, found);

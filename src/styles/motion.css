@@ -1067,3 +1067,42 @@
 .is-calm .coin-counter__added {
   animation: added-fade 1500ms ease-out forwards;
 }
+
+/* ---- "What's next" strip: Dance is the end-of-round marker, not a button ---- */
+.next-strip li.is-end {
+  position: relative;
+  background: none;
+  box-shadow: none;
+  padding-left: 0.3rem;
+  padding-right: 0.5rem;
+  color: rgba(255, 255, 255, 0.9);
+  font-weight: 600;
+  cursor: default;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* A dotted line leads to the flag from Build it. */
+.next-strip li.is-end::before {
+  content: '';
+  width: 2.2rem;
+  border-top: 4px dotted rgba(255, 255, 255, 0.75);
+  margin-right: 0.2rem;
+}
+
+.next-strip li.is-end svg {
+  color: #F2C94C;
+}
+
+/* It is the end of the round: the label is underlined, with no pill behind it. */
+.next-strip li.is-end.is-current {
+  background: none;
+  color: #fff;
+  font-weight: 700;
+}
+
+.next-strip li.is-end.is-current span {
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+  text-underline-offset: 0.3em;
+}
